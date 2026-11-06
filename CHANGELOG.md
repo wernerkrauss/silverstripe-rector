@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added composer `suggest` entry for `wernerkrauss/silverstripe-config-deprecations`.
 - Added a "Deprecated configuration data" section to the README documenting the data format and CI usage.
 
+### Fixed
+- Fixed the `SilverStripe\ORM\Filterable`, `SilverStripe\ORM\Limitable` and `SilverStripe\ORM\Sortable` class renames
+  to point to `SilverStripe\Model\List\SS_List` instead of the non-existent `SilverStripe\Model\List\Filterable`,
+  `SilverStripe\Model\List\Limitable` and `SilverStripe\Model\List\Sortable` (the interfaces were merged into
+  `SS_List` in Silverstripe CMS 6.0) (fixes [#49](https://github.com/wernerkrauss/silverstripe-rector/issues/49)).
+
 ## [1.4] - 2026-11-06
 
 ### Added
