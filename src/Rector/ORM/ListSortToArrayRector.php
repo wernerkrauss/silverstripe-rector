@@ -29,12 +29,14 @@ class ListSortToArrayRector extends AbstractRector implements DocumentedRuleInte
 $list->sort('Title', 'DESC');
 $list->sort('Title');
 $list->sort('Title ASC, Created DESC');
+$list->sort(['Title DESC']);
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
 $list->sort(['Title' => 'DESC']);
 $list->sort(['Title' => 'ASC']);
 $list->sort(['Title' => 'ASC', 'Created' => 'DESC']);
+$list->sort(['Title' => 'DESC']);
 CODE_SAMPLE
                 ),
             ]
@@ -71,9 +73,8 @@ CODE_SAMPLE
 
         $arg0 = $node->args[0]->value;
 
-        // If first arg is already an array, do nothing
         if ($arg0 instanceof Array_) {
-            return null;
+            return $this->refactorArrayArg($node, $arg0);
         }
 
         if ($argsCount === 2) {
@@ -90,8 +91,78 @@ CODE_SAMPLE
             return null;
         }
 
-        $sortString = $arg0->value;
-        
+        $items = $this->parseSortStringToItems($arg0->value);
+        if ($items === null || $items === []) {
+            return null;
+        }
+
+        $node->args = [$this->nodeFactory->createArg(new Array_($items))];
+
+        return $node;
+    }
+
+    /**
+     * Normalise the legacy list-style array notation — e.g. sort(['Title DESC'])
+     * or sort(['Title', 'Created DESC']) — into the column => direction map
+     * notation sort(['Title' => 'DESC', 'Created' => 'DESC']).
+     *
+     * Silverstripe 5+ reads a list-style array as [column => direction], so
+     * ['Title DESC'] becomes [0 => 'Title DESC'] and throws "Invalid sort
+     * direction Title DESC" at runtime. An array that is already a map is left
+     * untouched, and any entry that cannot be rewritten statically (a non-string
+     * value, or a raw SQL expression) makes the whole call bail out so no
+     * half-converted array is produced.
+     */
+    private function refactorArrayArg(MethodCall $node, Array_ $array): ?MethodCall
+    {
+        $items = [];
+        $changed = false;
+
+        foreach ($array->items as $item) {
+            if (!$item instanceof ArrayItem) {
+                return null;
+            }
+
+            // Keyed entry (e.g. 'Title' => 'DESC'): already the correct map form.
+            if ($item->key !== null) {
+                $items[] = $item;
+                continue;
+            }
+
+            // Unkeyed entry: only a plain "Column DIRECTION" string can be rewritten.
+            if (!$item->value instanceof String_) {
+                return null;
+            }
+
+            $parsed = $this->parseSortStringToItems($item->value->value);
+            if ($parsed === null || $parsed === []) {
+                return null;
+            }
+
+            foreach ($parsed as $parsedItem) {
+                $items[] = $parsedItem;
+            }
+            $changed = true;
+        }
+
+        if (!$changed) {
+            return null;
+        }
+
+        $node->args = [$this->nodeFactory->createArg(new Array_($items))];
+
+        return $node;
+    }
+
+    /**
+     * Parse a sort string ("Title", "Title DESC", "Sort ASC, Title DESC") into
+     * column => direction array items. Returns null for raw SQL expressions
+     * (containing parentheses), which must not be rewritten.
+     *
+     * @return ArrayItem[]|null
+     */
+    private function parseSortStringToItems(string $sortString): ?array
+    {
         // Handle SQL functions or complex expressions - skip them
         if (strpos($sortString, '(') !== false || strpos($sortString, ')') !== false) {
             return null;
@@ -114,16 +185,10 @@ CODE_SAMPLE
                     $direction = $dir;
                 }
             }
-            
+
             $items[] = new ArrayItem(new String_($direction), new String_($field));
         }
 
-        if ($items === []) {
-            return null;
-        }
-
-        $node->args = [$this->nodeFactory->createArg(new Array_($items))];
-
-        return $node;
+        return $items;
     }
 }

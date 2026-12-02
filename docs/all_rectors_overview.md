@@ -195,13 +195,15 @@ Code Style: Translates Silverstripe ORM `sort()` calls from string notation to a
 - class: [`Netwerkstatt\SilverstripeRector\Rector\ORM\ListSortToArrayRector`](../src/Rector/ORM/ListSortToArrayRector.php)
 
 ```diff
-@@ -1,3 +1,3 @@
+@@ -1,4 +1,4 @@
 -$list->sort('Title', 'DESC');
 -$list->sort('Title');
 -$list->sort('Title ASC, Created DESC');
+-$list->sort(['Title DESC']);
 +$list->sort(['Title' => 'DESC']);
 +$list->sort(['Title' => 'ASC']);
 +$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);
++$list->sort(['Title' => 'DESC']);
 ```
 
 <br>

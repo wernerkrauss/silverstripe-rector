@@ -208,8 +208,8 @@
             ],
             "examples": [
                 {
-                    "before": "$list->sort('Title', 'DESC');\n$list->sort('Title');\n$list->sort('Title ASC, Created DESC');",
-                    "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Title' => 'ASC']);\n$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);",
+                    "before": "$list->sort('Title', 'DESC');\n$list->sort('Title');\n$list->sort('Title ASC, Created DESC');\n$list->sort(['Title DESC']);",
+                    "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Title' => 'ASC']);\n$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);\n$list->sort(['Title' => 'DESC']);",
                     "requires_configuration": false
                 }
             ]
