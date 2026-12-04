@@ -1,10 +1,10 @@
-# 23 Rules Overview
+# 24 Rules Overview
 
 <br>
 
 ## Categories
 
-- [Rector](#rector) (23)
+- [Rector](#rector) (24)
 
 <br>
 
@@ -188,6 +188,26 @@ Code Style: Translates Silverstripe ORM `filter()` and similar calls from string
 
 <br>
 
+### ListSortRawSqlToOrderByRector
+
+Silverstripe 5.0: Replace `DataList::sort()` calls containing raw SQL with `orderBy()`
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\ORM\ListSortRawSqlToOrderByRector`](../src/Rector/ORM/ListSortRawSqlToOrderByRector.php)
+
+```diff
+@@ -1,5 +1,5 @@
+-$list->sort('RAND()');
+-$list->sort('IF(ID > 10, 1, 0)', 'DESC');
+-$list->sort(['IF(ID > 10, 1, 0) DESC', 'Title ASC']);
++$list->orderBy('RAND()');
++$list->orderBy('IF(ID > 10, 1, 0) DESC');
++$list->orderBy('IF(ID > 10, 1, 0) DESC, Title ASC');
+ // Dynamic values cannot be resolved statically and are left unchanged - check them manually
+ $list->sort([$sortExpression]);
+```
+
+<br>
+
 ### ListSortToArrayRector
 
 Code Style: Translates Silverstripe ORM `sort()` calls from string notation to array notation.
@@ -195,13 +215,17 @@ Code Style: Translates Silverstripe ORM `sort()` calls from string notation to a
 - class: [`Netwerkstatt\SilverstripeRector\Rector\ORM\ListSortToArrayRector`](../src/Rector/ORM/ListSortToArrayRector.php)
 
 ```diff
-@@ -1,3 +1,3 @@
+@@ -1,6 +1,6 @@
 -$list->sort('Title', 'DESC');
 -$list->sort('Title');
 -$list->sort('Title ASC, Created DESC');
+-$list->sort(['Title DESC']);
 +$list->sort(['Title' => 'DESC']);
 +$list->sort(['Title' => 'ASC']);
 +$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);
++$list->sort(['Title' => 'DESC']);
+ // Dynamic values cannot be resolved statically and are left unchanged - check them manually
+ $list->sort([$sortField]);
 ```
 
 <br>
