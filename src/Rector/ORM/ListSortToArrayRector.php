@@ -30,6 +30,8 @@ $list->sort('Title', 'DESC');
 $list->sort('Title');
 $list->sort('Title ASC, Created DESC');
 $list->sort(['Title DESC']);
+// Dynamic values cannot be resolved statically and are left unchanged - check them manually
+$list->sort([$sortField]);
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
@@ -37,6 +39,8 @@ $list->sort(['Title' => 'DESC']);
 $list->sort(['Title' => 'ASC']);
 $list->sort(['Title' => 'ASC', 'Created' => 'DESC']);
 $list->sort(['Title' => 'DESC']);
+// Dynamic values cannot be resolved statically and are left unchanged - check them manually
+$list->sort([$sortField]);
 CODE_SAMPLE
                 ),
             ]
@@ -124,7 +128,7 @@ CODE_SAMPLE
             }
 
             // Keyed entry (e.g. 'Title' => 'DESC'): already the correct map form.
-            if ($item->key !== null) {
+            if ($item->key instanceof \PhpParser\Node\Expr) {
                 $items[] = $item;
                 continue;
             }

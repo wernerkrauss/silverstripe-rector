@@ -195,6 +195,28 @@
             ]
         },
         {
+            "name": "ListSortRawSqlToOrderByRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\ORM\\ListSortRawSqlToOrderByRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "5.0",
+            "set_versions": [
+                "5.0"
+            ],
+            "description": "Silverstripe 5.0: Replace DataList::sort() calls containing raw SQL with orderBy()",
+            "file": "src/Rector/ORM/ListSortRawSqlToOrderByRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_5_0"
+            ],
+            "examples": [
+                {
+                    "before": "$list->sort('RAND()');\n$list->sort('IF(ID > 10, 1, 0)', 'DESC');\n$list->sort(['IF(ID > 10, 1, 0) DESC', 'Title ASC']);\n// Dynamic values cannot be resolved statically and are left unchanged - check them manually\n$list->sort([$sortExpression]);",
+                    "after": "$list->orderBy('RAND()');\n$list->orderBy('IF(ID > 10, 1, 0) DESC');\n$list->orderBy('IF(ID > 10, 1, 0) DESC, Title ASC');\n// Dynamic values cannot be resolved statically and are left unchanged - check them manually\n$list->sort([$sortExpression]);",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
             "name": "ListSortToArrayRector",
             "class": "Netwerkstatt\\SilverstripeRector\\Rector\\ORM\\ListSortToArrayRector",
             "category": "Code Style",
@@ -208,8 +230,8 @@
             ],
             "examples": [
                 {
-                    "before": "$list->sort('Title', 'DESC');\n$list->sort('Title');\n$list->sort('Title ASC, Created DESC');\n$list->sort(['Title DESC']);",
-                    "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Title' => 'ASC']);\n$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);\n$list->sort(['Title' => 'DESC']);",
+                    "before": "$list->sort('Title', 'DESC');\n$list->sort('Title');\n$list->sort('Title ASC, Created DESC');\n$list->sort(['Title DESC']);\n// Dynamic values cannot be resolved statically and are left unchanged - check them manually\n$list->sort([$sortField]);",
+                    "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Title' => 'ASC']);\n$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);\n$list->sort(['Title' => 'DESC']);\n// Dynamic values cannot be resolved statically and are left unchanged - check them manually\n$list->sort([$sortField]);",
                     "requires_configuration": false
                 }
             ]
