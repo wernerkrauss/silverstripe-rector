@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (relates to [#29](https://github.com/wernerkrauss/silverstripe-rector/issues/29)).
 - Added composer `suggest` entry for `wernerkrauss/silverstripe-config-deprecations`.
 - Added a "Deprecated configuration data" section to the README documenting the data format and CI usage.
+- Added `ForTemplateReturnTypeRector` to the Silverstripe 6.0 set: adds the native `: string` return type
+  to `forTemplate()` overrides in `SilverStripe\Model\ModelData` subclasses, which is required since
+  Silverstripe CMS 6 declares `ModelData::forTemplate(): string` (supersedes
+  [#40](https://github.com/wernerkrauss/silverstripe-rector/pull/40)).
 
 ### Fixed
 - Fixed the `SilverStripe\ORM\Filterable`, `SilverStripe\ORM\Limitable` and `SilverStripe\ORM\Sortable` class renames

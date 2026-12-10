@@ -1,10 +1,10 @@
-# 23 Rules Overview
+# 24 Rules Overview
 
 <br>
 
 ## Categories
 
-- [Rector](#rector) (23)
+- [Rector](#rector) (24)
 
 <br>
 
@@ -105,6 +105,26 @@ Silverstripe 4.0: DataObject subclasses must have "$table_name" defined
 +    private static $table_name = 'SomeClass';
 +
      private static $db = [];
+ }
+```
+
+<br>
+
+### ForTemplateReturnTypeRector
+
+Add string return type to `forTemplate()` methods in ModelData subclasses (required since Silverstripe 6)
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\Misc\ForTemplateReturnTypeRector`](../src/Rector/Misc/ForTemplateReturnTypeRector.php)
+
+```diff
+@@ -1,7 +1,7 @@
+ class MyPage extends \SilverStripe\Model\ModelData
+ {
+-    public function forTemplate()
++    public function forTemplate(): string
+     {
+         return 'foo';
+     }
  }
 ```
 

@@ -109,6 +109,28 @@
             ]
         },
         {
+            "name": "ForTemplateReturnTypeRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Misc\\ForTemplateReturnTypeRector",
+            "category": null,
+            "silverstripe_version_mentioned": null,
+            "set_versions": [
+                "6.0"
+            ],
+            "description": "Add string return type to forTemplate() methods in ModelData subclasses (required since Silverstripe 6)",
+            "file": "src/Rector/Misc/ForTemplateReturnTypeRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_6_0"
+            ],
+            "examples": [
+                {
+                    "before": "class MyPage extends \\SilverStripe\\Model\\ModelData\n{\n    public function forTemplate()\n    {\n        return 'foo';\n    }\n}",
+                    "after": "class MyPage extends \\SilverStripe\\Model\\ModelData\n{\n    public function forTemplate(): string\n    {\n        return 'foo';\n    }\n}",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
             "name": "FormLoadDataFromMergeStrategyRector",
             "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Forms\\FormLoadDataFromMergeStrategyRector",
             "category": "Silverstripe",
