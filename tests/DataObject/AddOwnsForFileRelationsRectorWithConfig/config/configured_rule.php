@@ -9,7 +9,8 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->ruleWithConfiguration(AddOwnsForFileRelationsRector::class, [
         AddOwnsForFileRelationsRector::ADDITIONAL_OWNED_CLASSES => ['Vendor\Module\Document'],
         AddOwnsForFileRelationsRector::EXCLUDE_CLASSES => [
-            \Netwerkstatt\SilverstripeRector\Tests\DataObject\AddOwnsForFileRelationsRectorWithConfig\Fixture\SkipExcludedClass::class,
+            'Netwerkstatt\SilverstripeRector\Tests\DataObject\AddOwnsForFileRelationsRectorWithConfig'
+                . '\Fixture\SkipExcludedClass',
         ],
         AddOwnsForFileRelationsRector::EXCLUDE_RELATIONS => ['SecretFile'],
     ]);

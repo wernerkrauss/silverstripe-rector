@@ -20,6 +20,31 @@
             ]
         },
         {
+            "name": "AddOwnsForFileRelationsRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\DataObject\\AddOwnsForFileRelationsRector",
+            "category": "Code Style",
+            "silverstripe_version_mentioned": null,
+            "set_versions": [],
+            "description": "Code Style: Add missing $owns entries for relations to File and Image declared via $has_one, $has_many or $many_many. Owning a File/Image relation makes Silverstripe publish the related file together with the owner; be aware that recursive publishing can publish draft changes to a shared file (see https://docs.silverstripe.org/en/4/changelogs/4.0.0/#ownership).",
+            "file": "src/Rector/DataObject/AddOwnsForFileRelationsRector.php",
+            "configurable": true,
+            "sets": [
+                "CODE_STYLE"
+            ],
+            "examples": [
+                {
+                    "before": "use SilverStripe\\Assets\\Image;\nuse SilverStripe\\ORM\\DataObject;\n\nclass Product extends DataObject\n{\n    private static $has_one = [\n        'Image' => Image::class,\n    ];\n}",
+                    "after": "use SilverStripe\\Assets\\Image;\nuse SilverStripe\\ORM\\DataObject;\n\nclass Product extends DataObject\n{\n    private static $has_one = [\n        'Image' => Image::class,\n    ];\n\n    private static $owns = [\n        'Image',\n    ];\n}",
+                    "requires_configuration": false
+                },
+                {
+                    "before": "use SilverStripe\\ORM\\DataObject;\n\nclass Product extends DataObject\n{\n    private static $has_one = [\n        'Attachment' => \\Vendor\\Module\\Document::class,\n    ];\n}",
+                    "after": "use SilverStripe\\ORM\\DataObject;\n\nclass Product extends DataObject\n{\n    private static $has_one = [\n        'Attachment' => \\Vendor\\Module\\Document::class,\n    ];\n\n    private static $owns = [\n        'Attachment',\n    ];\n}",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
             "name": "BuildTaskUpdateRector",
             "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Misc\\BuildTaskUpdateRector",
             "category": "Silverstripe",
@@ -510,6 +535,7 @@
             "version": null,
             "includes": [],
             "rules": [
+                "Netwerkstatt\\SilverstripeRector\\Rector\\DataObject\\AddOwnsForFileRelationsRector",
                 "Netwerkstatt\\SilverstripeRector\\Rector\\DataObject\\DataObjectGetByIdToByIDRector",
                 "Netwerkstatt\\SilverstripeRector\\Rector\\Injector\\UseCreateRector",
                 "Netwerkstatt\\SilverstripeRector\\Rector\\Misc\\PropertyFetchToMethodCallRector",

@@ -9,11 +9,12 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayItem;
+use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Class_;
-use PhpParser\Node\Stmt\ClassProperty;
+use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\PropertyProperty;
 use PHPStan\Type\ObjectType;
@@ -72,7 +73,10 @@ final class AddOwnsForFileRelationsRector extends AbstractRector implements
     {
         return new RuleDefinition(
             'Code Style: Add missing $owns entries for relations to File and Image declared via '
-            . '$has_one, $has_many or $many_many.',
+            . '$has_one, $has_many or $many_many. Owning a File/Image relation makes Silverstripe publish '
+            . 'the related file together with the owner; be aware that recursive publishing can publish '
+            . 'draft changes to a shared file '
+            . '(see https://docs.silverstripe.org/en/4/changelogs/4.0.0/#ownership).',
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
@@ -130,7 +134,7 @@ class Product extends DataObject
 }
 CODE_SAMPLE
                     ,
-                    [self::ADDITIONAL_OWNED_CLASSES => ['Vendor\Module\Document']]
+                    [self::ADDITIONAL_OWNED_CLASSES => ['Vendor\\Module\\Document']]
                 ),
             ]
         );
@@ -156,7 +160,7 @@ CODE_SAMPLE
         $className = $node->namespacedName !== null ? $node->namespacedName->toString() : '';
         foreach ($this->excludeClasses as $excludeClass) {
             $excludeClass = ltrim($excludeClass, '\\');
-            if ($className !== '' && ($className === $excludeClass || is_a($className, $excludeClass, true))) {
+            if ($className !== '' && ($className === $excludeClass || $this->isSubclassOf($className, $excludeClass))) {
                 return null;
             }
         }
@@ -176,24 +180,25 @@ CODE_SAMPLE
     {
         $owned = [];
         foreach (self::RELATION_PROPERTIES as $propertyName) {
-            $property = $this->findStmtProperty($node, $propertyName);
-            $default = $this->propertyDefault($property);
-            if (!$default instanceof Array_) {
-                continue;
-            }
-
-            foreach ($default->items as $item) {
-                if (!$item instanceof ArrayItem || !$item->key instanceof String_) {
+            foreach ($this->findPropertyProps($node, $propertyName) as $prop) {
+                $default = $prop->default;
+                if (!$default instanceof Array_) {
                     continue;
                 }
 
-                $relationName = $item->key->value;
-                if (in_array($relationName, $this->excludeRelations, true)) {
-                    continue;
-                }
+                foreach ($default->items as $item) {
+                    if (!$item instanceof ArrayItem || !$item->key instanceof String_) {
+                        continue;
+                    }
 
-                if ($this->isOwnedTarget($item->value)) {
-                    $owned[$relationName] = $relationName;
+                    $relationName = $item->key->value;
+                    if (in_array($relationName, $this->excludeRelations, true)) {
+                        continue;
+                    }
+
+                    if ($this->isOwnedTarget($item->value)) {
+                        $owned[$relationName] = $relationName;
+                    }
                 }
             }
         }
@@ -203,25 +208,19 @@ CODE_SAMPLE
 
     private function isOwnedTarget(Expr $value): bool
     {
-        $targetClass = null;
-        if ($value instanceof ClassConstFetch) {
-            $targetClass = $this->getName($value->class);
-        } elseif ($value instanceof String_) {
-            $targetClass = $value->value;
-        }
-
-        if ($targetClass === null) {
+        $targetClass = $this->resolveTargetClassName($value);
+        if ($targetClass === null || $targetClass === '') {
             return false;
         }
 
         $targetClass = ltrim($targetClass, '\\');
-        if (is_a($targetClass, File::class, true) || is_a($targetClass, Image::class, true)) {
+        if ($this->isSubclassOf($targetClass, File::class) || $this->isSubclassOf($targetClass, Image::class)) {
             return true;
         }
 
         foreach ($this->additionalOwnedClasses as $ownedClass) {
             $ownedClass = ltrim($ownedClass, '\\');
-            if ($targetClass === $ownedClass || is_a($targetClass, $ownedClass, true)) {
+            if ($targetClass === $ownedClass || $this->isSubclassOf($targetClass, $ownedClass)) {
                 return true;
             }
         }
@@ -229,29 +228,45 @@ CODE_SAMPLE
         return false;
     }
 
-    private function findStmtProperty(Class_ $node, string $name): ?Stmt
+    /**
+     * Resolves the class name a relation value points to. Supports `File::class`, plain class-name
+     * strings, the $has_many inverse notation (`Image::class . '.Product'`) and $has_one array
+     * specs (`['class' => File::class]`). Class constants other than `::class` are resolved to
+     * their actual value via static type information; unresolvable values yield null.
+     */
+    private function resolveTargetClassName(Expr $value): ?string
     {
-        foreach ($node->stmts as $stmt) {
-            if (!$stmt instanceof Property && !$stmt instanceof ClassProperty) {
-                continue;
+        if ($value instanceof ClassConstFetch) {
+            if (strtolower((string) $this->getName($value->name)) === 'class') {
+                return $this->getName($value->class);
             }
 
-            if ($this->getName($stmt) === $name) {
-                return $stmt;
-            }
+            return $this->resolveConstantString($value);
         }
 
-        return null;
-    }
+        if ($value instanceof String_) {
+            return $value->value;
+        }
 
-    private function propertyDefault(?Stmt $property): ?Expr
-    {
-        if (!$property instanceof Property && !$property instanceof ClassProperty) {
+        if ($value instanceof Concat) {
+            return $this->resolveTargetClassName($value->left);
+        }
+
+        if ($value instanceof Array_) {
+            foreach ($value->items as $item) {
+                if (!$item instanceof ArrayItem || !$item->key instanceof String_) {
+                    continue;
+                }
+
+                if ($item->key->value === 'class') {
+                    return $this->resolveTargetClassName($item->value);
+                }
+            }
+
             return null;
         }
 
-        $prop = $property->props[0] ?? null;
-        return $prop instanceof PropertyProperty ? $prop->default : null;
+        return null;
     }
 
     /**
@@ -259,29 +274,36 @@ CODE_SAMPLE
      */
     private function addOwnsProperty(Class_ $node, array $ownedRelations): ?Class_
     {
-        $ownsProperty = $this->findStmtProperty($node, 'owns');
-        $ownsDefault = $this->propertyDefault($ownsProperty);
-        if ($ownsProperty instanceof Property || $ownsProperty instanceof ClassProperty) {
-            if (!$ownsDefault instanceof Array_) {
-                return null;
-            }
-
-            $existing = [];
-            foreach ($ownsDefault->items as $item) {
-                if ($item instanceof ArrayItem && $item->value instanceof String_) {
-                    $existing[$item->value->value] = true;
-                }
-            }
-
+        $ownsProps = $this->findPropertyProps($node, 'owns');
+        if ($ownsProps !== []) {
             $changed = false;
-            foreach ($ownedRelations as $relationName) {
-                if (isset($existing[$relationName])) {
+            foreach ($ownsProps as $prop) {
+                $default = $prop->default;
+                if (!$default instanceof Array_) {
                     continue;
                 }
 
-                $ownsDefault->items[] = new ArrayItem(new String_($relationName));
-                $existing[$relationName] = true;
-                $changed = true;
+                $existing = [];
+                foreach ($default->items as $item) {
+                    if (!$item instanceof ArrayItem) {
+                        continue;
+                    }
+
+                    $value = $this->resolveOwnsItemValue($node, $item->value);
+                    if ($value !== null) {
+                        $existing[$value] = true;
+                    }
+                }
+
+                foreach ($ownedRelations as $relationName) {
+                    if (isset($existing[$relationName])) {
+                        continue;
+                    }
+
+                    $default->items[] = new ArrayItem(new String_($relationName));
+                    $existing[$relationName] = true;
+                    $changed = true;
+                }
             }
 
             return $changed ? $node : null;
@@ -299,5 +321,110 @@ CODE_SAMPLE
         array_unshift($node->stmts, $owns->getNode(), new Stmt\Nop());
 
         return $node;
+    }
+
+    /**
+     * Resolves an existing $owns entry to its string value, so entries declared via a class
+     * constant (e.g. `self::COVER`) are preserved and not duplicated.
+     */
+    private function resolveOwnsItemValue(Class_ $node, Expr $value): ?string
+    {
+        if ($value instanceof String_) {
+            return $value->value;
+        }
+
+        if ($value instanceof ClassConstFetch) {
+            $constantValue = $this->resolveConstantString($value);
+            if ($constantValue !== null) {
+                return $constantValue;
+            }
+
+            return $this->findOwnClassConstantValue($node, $value);
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolves a constant expression to its string value using static type information.
+     */
+    private function resolveConstantString(Expr $value): ?string
+    {
+        $constantStrings = $this->getType($value)->getConstantStrings();
+        if (count($constantStrings) === 1) {
+            return $constantStrings[0]->getValue();
+        }
+
+        return null;
+    }
+
+    /**
+     * Looks up a `self::CONST` / `static::CONST` class constant declared on the analysed class.
+     */
+    private function findOwnClassConstantValue(Class_ $node, ClassConstFetch $fetch): ?string
+    {
+        $className = strtolower((string) $this->getName($fetch->class));
+        if (!in_array($className, ['self', 'static', 'parent'], true)) {
+            return null;
+        }
+
+        $constantName = $this->getName($fetch->name);
+        if ($constantName === null) {
+            return null;
+        }
+
+        foreach ($node->stmts as $stmt) {
+            if (!$stmt instanceof ClassConst) {
+                continue;
+            }
+
+            foreach ($stmt->consts as $const) {
+                if ($this->getName($const) === $constantName && $const->value instanceof String_) {
+                    return $const->value->value;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Finds all property hooks with the given name. A grouped declaration
+     * (`private static $has_one = [...], $owns = [...];`) holds several props in one statement,
+     * so every prop of every property statement is inspected.
+     *
+     * @return PropertyProperty[]
+     */
+    private function findPropertyProps(Class_ $node, string $name): array
+    {
+        $found = [];
+        foreach ($node->stmts as $stmt) {
+            if (!$stmt instanceof Property) {
+                continue;
+            }
+
+            foreach ($stmt->props as $prop) {
+                if ($this->getName($prop) === $name) {
+                    $found[] = $prop;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Checks whether a class is the given ancestor or a subclass of it. Besides runtime
+     * reflection this also uses static type information, so analysed classes that are not
+     * runtime-autoloadable (e.g. a `MyImage extends Image` declared in the analysed file)
+     * are recognised as well.
+     */
+    private function isSubclassOf(string $className, string $ancestor): bool
+    {
+        if ($className === $ancestor || is_a($className, $ancestor, true)) {
+            return true;
+        }
+
+        return (new ObjectType($ancestor))->isSuperTypeOf(new ObjectType($className))->yes();
     }
 }
