@@ -63,43 +63,24 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            printf '%s
-' "$PROMPT" > /tmp/task.md
+            printf '%s\n' "$PROMPT" > /tmp/task.md
             echo "number=" >> "$GITHUB_OUTPUT"
             echo "mode=dispatch" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_NAME" = "issues" ]; then
-            gh issue view "$ISSUE_NUMBER" --json title,body -q '.title + "
-
-" + .body' > /tmp/task.md
+            gh issue view "$ISSUE_NUMBER" --json title,body -q '.title + "\n\n" + .body' > /tmp/task.md
             echo "number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
             echo "mode=issue" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_NAME" = "pull_request_review" ]; then
             review_text="$(printf '%s' "$REVIEW" | sed -e 's|^/ai[[:space:]]*||')"
-            gh pr view "$PR_NUMBER" --json title,body -q '.title + "
-
-" + .body' > /tmp/pr.md
-            { printf '%s
-
----
-
-PR context:
-
-' "$review_text"; cat /tmp/pr.md; } > /tmp/task.md
+            gh pr view "$PR_NUMBER" --json title,body -q '.title + "\n\n" + .body' > /tmp/pr.md
+            { printf '%s\n\n---\n\nPR context:\n\n' "$review_text"; cat /tmp/pr.md; } > /tmp/task.md
             echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
             echo "mode=review" >> "$GITHUB_OUTPUT"
           else
             cmd_text="$(printf '%s' "$COMMENT" | sed -e 's|^/ai[[:space:]]*||')"
-            gh issue view "$ISSUE_NUMBER" --json title,body -q '.title + "
-
-" + .body' > /tmp/issue.md
+            gh issue view "$ISSUE_NUMBER" --json title,body -q '.title + "\n\n" + .body' > /tmp/issue.md
             if [ -n "$cmd_text" ]; then
-              { printf '%s
-
----
-
-Issue context:
-
-' "$cmd_text"; cat /tmp/issue.md; } > /tmp/task.md
+              { printf '%s\n\n---\n\nIssue context:\n\n' "$cmd_text"; cat /tmp/issue.md; } > /tmp/task.md
             else
               cp /tmp/issue.md /tmp/task.md
             fi
@@ -108,10 +89,7 @@ Issue context:
           fi
           # The workflow commits and pushes. Prevent the agent from committing on its own,
           # otherwise its commits are invisible to the commit steps below (see PR #68 incident).
-          printf '
-
-IMPORTANT: Do NOT run git commit or git push yourself. Leave all changes uncommitted in the working tree. The workflow will commit and push them.
-' >> /tmp/task.md
+          printf '\n\nIMPORTANT: Do NOT run git commit or git push yourself. Leave all changes uncommitted in the working tree. The workflow will commit and push them.\n' >> /tmp/task.md
           echo "### Task" >> "$GITHUB_STEP_SUMMARY"
           cat /tmp/task.md >> "$GITHUB_STEP_SUMMARY"
 
