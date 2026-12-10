@@ -1,20 +1,26 @@
 name: ddev-silverstripe-tools
 repository: wernerkrauss/ddev-silverstripe-tools
-version: v0.2.2
-install_date: "2026-10-12T10:39:47+02:00"
+version: v0.2.5
+install_date: "2026-12-10T12:01:19+01:00"
 project_files:
     - commands/web/build
+    - commands/web/check-cache-dir
     - commands/web/check-outdated-dependencies
     - commands/web/ci
+    - commands/web/composer-validate
     - commands/web/fix
     - commands/web/jack
     - commands/web/lint
+    - commands/web/yaml-lint
     - commands/web/phpunit
     - commands/web/prettier
     - commands/web/rector
+    - commands/web/ss-version
     - commands/web/sspak
     - commands/web/stan
     - commands/web/tinker
+    - lib/silverstripe.sh
     - config.netwerkstatt-tools.yaml
+    - .yamllint-silverstripe.yaml
 global_files: []
 removal_actions: []

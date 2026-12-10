@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 #ddev-generated
 ## Description: Run the standard Silverstripe quality checks
-## Usage: ci [phpunit-args]
+## Usage: ci [--flush] [phpunit-args]
+##   --flush  is forwarded to the phpunit command and sets SS_PHPUNIT_FLUSH=1
+##            (flushes the Silverstripe cache before the tests run)
 
 set -uo pipefail
 
 # ANSI Color Codes
 GREEN='\033[0;32m'
 RED='\033[0;31m'
+YELLOW='\033[0;33m'
 BLACK_ON_GREEN='\033[0;30;42m'
 BLACK_ON_RED='\033[0;30;41m'
 NC='\033[0m' # No Color
@@ -28,9 +31,12 @@ EXIT_CODE=0
 # Status-Speicher
 STATUS_PHPUNIT="SKIP"
 STATUS_LINT="SKIP"
+STATUS_YAML_LINT="SKIP"
 STATUS_RECTOR="SKIP"
 STATUS_PHPSTAN="SKIP"
+STATUS_COMPOSER_VALIDATE="SKIP"
 STATUS_OUTDATED_DEPS="SKIP"
+STATUS_CACHE_DIR="SKIP"
 
 # 1) PHPUnit (delegate to the dedicated ddev command to avoid duplication)
 echo "*** PHPUnit ***"
@@ -42,10 +48,31 @@ if [ $PHPUNIT_EXIT -eq 0 ]; then
 elif [ $PHPUNIT_EXIT -eq 127 ]; then
   echo -e "⚪  PHPUnit is not installed, skipping."
   STATUS_PHPUNIT="SKIP"
+elif [ $PHPUNIT_EXIT -eq 125 ]; then
+  echo -e "⚪  No phpunit.xml or phpunit.xml.dist found, skipping PHPUnit."
+  STATUS_PHPUNIT="SKIP"
 else
   echo -e "${RED}❌  PHPUnit tests failed.${NC}"
   STATUS_PHPUNIT="FAILED"
   EXIT_CODE=1
+fi
+
+# 1b) Cache directory (notice only, never fails the suite)
+echo "*** Cache directory ***"
+/mnt/ddev_config/commands/web/check-cache-dir
+CACHE_DIR_EXIT=$?
+if [ $CACHE_DIR_EXIT -eq 0 ]; then
+  echo -e "${GREEN}✔  Cache directory OK${NC}"
+  STATUS_CACHE_DIR="OK"
+elif [ $CACHE_DIR_EXIT -eq 124 ]; then
+  echo -e "${YELLOW}⚠  Cache directory missing (notice only, see above)${NC}"
+  STATUS_CACHE_DIR="NOTICE"
+elif [ $CACHE_DIR_EXIT -eq 125 ]; then
+  echo -e "⚪  Cache directory check disabled, skipping."
+  STATUS_CACHE_DIR="SKIP"
+else
+  echo -e "⚪  Cache directory check not available, skipping."
+  STATUS_CACHE_DIR="SKIP"
 fi
 
 # 2) Linting
@@ -64,7 +91,23 @@ else
   EXIT_CODE=1
 fi
 
-# 3) Rector (dry-run)
+# 3) YAML linting
+echo "*** YAML linting ***"
+/mnt/ddev_config/commands/web/yaml-lint
+YAML_LINT_EXIT=$?
+if [ $YAML_LINT_EXIT -eq 0 ]; then
+  echo -e "${GREEN}✔  YAML linting OK${NC}"
+  STATUS_YAML_LINT="OK"
+elif [ $YAML_LINT_EXIT -eq 127 ]; then
+  echo -e "⚪  yamllint is not installed, skipping."
+  STATUS_YAML_LINT="SKIP"
+else
+  echo -e "${RED}❌  YAML linting found errors.${NC}"
+  STATUS_YAML_LINT="FAILED"
+  EXIT_CODE=1
+fi
+
+# 4) Rector (dry-run)
 echo "*** Rector ***"
 /mnt/ddev_config/commands/web/rector --dry-run --no-ansi
 RECTOR_EXIT=$?
@@ -96,7 +139,26 @@ else
   EXIT_CODE=1
 fi
 
-# 5) Outdated dependencies (Composer update check)
+# 5) Composer validate (project's composer.json)
+echo "*** Composer validate ***"
+/mnt/ddev_config/commands/web/composer-validate
+COMPOSER_VALIDATE_EXIT=$?
+if [ $COMPOSER_VALIDATE_EXIT -eq 0 ]; then
+  echo -e "${GREEN}✔  Composer validate OK${NC}"
+  STATUS_COMPOSER_VALIDATE="OK"
+elif [ $COMPOSER_VALIDATE_EXIT -eq 127 ]; then
+  echo -e "⚪  composer is not available, skipping."
+  STATUS_COMPOSER_VALIDATE="SKIP"
+elif [ $COMPOSER_VALIDATE_EXIT -eq 125 ]; then
+  echo -e "⚪  No composer.json found, skipping composer validate."
+  STATUS_COMPOSER_VALIDATE="SKIP"
+else
+  echo -e "${RED}❌  composer.json is invalid. Please fix the reported issues${NC}"
+  STATUS_COMPOSER_VALIDATE="FAILED"
+  EXIT_CODE=1
+fi
+
+# 6) Outdated dependencies (Composer update check)
 echo "*** Outdated dependencies ***"
 /mnt/ddev_config/commands/web/check-outdated-dependencies
 OUTDATED_DEPS_EXIT=$?
@@ -121,6 +183,8 @@ print_status() {
         echo -e "${name}: $(printf '%*s' $((22 - ${#name})) '') ${GREEN}✔ OK${NC}"
     elif [ "$status" == "FAILED" ]; then
         echo -e "${name}: $(printf '%*s' $((22 - ${#name})) '') ${RED}❌ FAILED${NC}"
+    elif [ "$status" == "NOTICE" ]; then
+        echo -e "${name}: $(printf '%*s' $((22 - ${#name})) '') ${YELLOW}⚠ NOTICE${NC}"
     else
         echo -e "${name}: $(printf '%*s' $((22 - ${#name})) '') ⚪ SKIP"
     fi
@@ -128,9 +192,12 @@ print_status() {
 
 print_status "PHPUnit" "$STATUS_PHPUNIT"
 print_status "Linting" "$STATUS_LINT"
+print_status "YAML linting" "$STATUS_YAML_LINT"
 print_status "Rector" "$STATUS_RECTOR"
 print_status "PHPStan" "$STATUS_PHPSTAN"
+print_status "Composer validate" "$STATUS_COMPOSER_VALIDATE"
 print_status "Outdated dependencies" "$STATUS_OUTDATED_DEPS"
+print_status "Cache directory" "$STATUS_CACHE_DIR"
 echo "========================================="
 
 if [ $EXIT_CODE -eq 0 ]; then

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 #ddev-generated
 ## Description: Run PHPUnit with Silverstripe test database credentials
-## Usage: phpunit [phpunit-args]
+## Usage: phpunit [--flush] [phpunit-args]
+##   --flush  flushes the Silverstripe cache before the tests run: on Silverstripe 6+
+##            it sets SS_PHPUNIT_FLUSH=1 (https://docs.silverstripe.org/en/6/developer_guides/testing/#caching),
+##            on older versions it appends the flush=1 CLI parameter
+##            (https://docs.silverstripe.org/en/5/developer_guides/testing/#caching)
 set -euo pipefail
 
 if [[ ! -x vendor/bin/phpunit ]]; then
@@ -9,4 +13,58 @@ if [[ ! -x vendor/bin/phpunit ]]; then
   echo 'Install via: composer require --dev phpunit/phpunit (https://packagist.org/packages/phpunit/phpunit)' >&2
   exit 127
 fi
+
+# Intercept our own --flush flag; it must not reach the phpunit binary.
+FLUSH=0
+phpunit_args=()
+for arg in "$@"; do
+  if [[ "$arg" == "--flush" ]]; then
+    FLUSH=1
+  else
+    phpunit_args+=("$arg")
+  fi
+done
+if [[ ${#phpunit_args[@]} -gt 0 ]]; then
+  set -- "${phpunit_args[@]}"
+else
+  set --
+fi
+
+# Without arguments, scan for a PHPUnit config file (phpunit.xml / phpunit.xml.dist)
+if [[ $# -eq 0 ]]; then
+  config_file=''
+  for candidate in phpunit.xml phpunit.xml.dist; do
+    if [[ -f "$candidate" ]]; then
+      config_file="$candidate"
+      break
+    fi
+  done
+  if [[ -z "$config_file" ]]; then
+    config_file="$(find . \
+      \( -path './.git' -o -path './.ddev' -o -path './vendor' -o -path './node_modules' \) -prune -o \
+      -type f \( -name 'phpunit.xml' -o -name 'phpunit.xml.dist' \) -print 2>/dev/null \
+      | sort | head -n 1 || true)"
+  fi
+  if [[ -n "$config_file" ]]; then
+    echo "Using PHPUnit configuration file: $config_file"
+    set -- --configuration "$config_file"
+  else
+    echo 'Notice: no phpunit.xml or phpunit.xml.dist found, skipping PHPUnit.' >&2
+    exit 125
+  fi
+fi
+
+if [[ "$FLUSH" -eq 1 ]]; then
+  # shellcheck disable=SC1091
+  source "${BASH_SOURCE[0]%/*}/../../lib/silverstripe.sh"
+  SS_MAJOR="$(ss_major_version)"
+  if [[ -z "$SS_MAJOR" ]] || [[ ! "$SS_MAJOR" =~ ^[0-9]+$ ]] || [[ "$SS_MAJOR" -ge 6 ]]; then
+    echo 'Flushing Silverstripe cache before tests (SS_PHPUNIT_FLUSH=1)'
+    export SS_PHPUNIT_FLUSH=1
+  else
+    echo 'Flushing Silverstripe cache before tests (flush=1 CLI parameter)'
+    set -- "$@" '' 'flush=1'
+  fi
+fi
+
 SS_DATABASE_USERNAME="root" SS_DATABASE_PASSWORD="root" php -d memory_limit=-1 vendor/bin/phpunit "$@"

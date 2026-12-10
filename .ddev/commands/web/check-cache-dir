@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Check that the Silverstripe cache directory exists in the project root
+## Usage: check-cache-dir
+##
+## Silverstripe writes its cache to silverstripe-cache/ in the project root.
+## When the directory is missing, the cache falls back to the system temp
+## directory (/tmp). Set DDEV_SILVERSTRIPE_CHECK_CACHE_DIR=false to disable
+## this check.
+##
+## Exit codes: 0 = silverstripe-cache/ exists, 124 = missing (notice only),
+##             125 = check disabled via DDEV_SILVERSTRIPE_CHECK_CACHE_DIR=false
+set -euo pipefail
+
+if [[ "${DDEV_SILVERSTRIPE_CHECK_CACHE_DIR:-true}" == "false" ]]; then
+  echo 'Cache directory check disabled via DDEV_SILVERSTRIPE_CHECK_CACHE_DIR=false' >&2
+  exit 125
+fi
+
+if [[ -d silverstripe-cache ]]; then
+  echo 'silverstripe-cache/ exists in the project root.'
+  exit 0
+fi
+
+echo 'Notice: silverstripe-cache/ is missing in the project root.' >&2
+echo 'Silverstripe will write its cache to the system temp directory (/tmp) instead.' >&2
+echo 'Create the directory in the project root (e.g. with a .gitkeep file) to keep the cache inside the project.' >&2
+exit 124

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Print the major version of the installed silverstripe/framework (e.g. "6")
+## Usage: ss-version
+set -euo pipefail
+
+# shellcheck disable=SC1091
+source "${BASH_SOURCE[0]%/*}/../../lib/silverstripe.sh"
+
+SS_MAJOR="$(ss_major_version)"
+if [[ -z "$SS_MAJOR" ]]; then
+  echo 'Error: could not detect the silverstripe/framework version (is composer available and the package installed?)' >&2
+  echo 'Install via: composer require silverstripe/framework (https://packagist.org/packages/silverstripe/framework)' >&2
+  exit 127
+fi
+
+echo "$SS_MAJOR"

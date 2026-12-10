@@ -4,8 +4,11 @@
 ## Usage: build
 set -euo pipefail
 
-SS_VERSION=$(composer show silverstripe/framework --format=json 2>/dev/null | jq -r '.versions[0] // empty')
-if [[ "$SS_VERSION" == 6* ]]; then
+# shellcheck disable=SC1091
+source "${BASH_SOURCE[0]%/*}/../../lib/silverstripe.sh"
+
+SS_MAJOR="$(ss_major_version)"
+if [[ "$SS_MAJOR" == "6" ]]; then
   vendor/bin/sake db:build --flush
 elif [[ -x vendor/bin/sake ]]; then
   vendor/bin/sake dev/build flush
