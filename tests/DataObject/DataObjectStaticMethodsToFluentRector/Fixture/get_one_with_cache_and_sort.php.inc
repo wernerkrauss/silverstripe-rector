@@ -15,5 +15,5 @@ namespace Netwerkstatt\SilverstripeRector\Tests\DataObject\DataObjectStaticMetho
 use SilverStripe\ORM\DataObject;
 
 $filter = ['ID' => 1];
-$obj = DataObject::get('Page')->setUseCache(false)->filter($filter)->sort('Title')->first();
+$obj = \SilverStripe\ORM\DataObject::get('Page')->setUseCache(false)->filter($filter)->sort('Title')->first();
 ?>

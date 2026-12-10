@@ -12,7 +12,6 @@ class SkipMoreThanTwoArgs
     public function getCMSFields(FieldList $fields): void
     {
         $first = TextField::create('First');
-        $second = TextField::create('Second');
-        $fields->addFieldsToTab('Root.Main', $first, $second);
+        $fields->addFieldsToTab('Root.Main', $first, 'Content', 'extra');
     }
 }

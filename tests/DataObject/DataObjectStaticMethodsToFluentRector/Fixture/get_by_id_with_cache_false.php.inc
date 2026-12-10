@@ -23,5 +23,5 @@ class MyDataObject extends DataObject
 }
 
 $id = 123;
-$obj = DataObject::get(MyDataObject::class)->setUseCache(false)->byID($id);
+$obj = \SilverStripe\ORM\DataObject::get(MyDataObject::class)->setUseCache(false)->byID($id);
 ?>

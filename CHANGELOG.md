@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RenameFieldListMethodsWithoutArrayParamRector` (SS 5.3 set): only rename `addFieldsToTab()`/`removeFieldsFromTab()`
   on `SilverStripe\Forms\FieldList` receivers with exactly two arguments, avoiding false positives on unrelated
   classes with the same method names.
+- `DataObjectStaticMethodsToFluentRector` (SS 6.1 set): preserve an explicit `::class` first argument on subclass
+  calls, treat subclass shorthand `Article::get_by_id(42, false)` as ID + cache, map string (SQL) filters to
+  `->where()` and skip empty filters, and emit a fully qualified `\SilverStripe\ORM\DataObject` so aliased imports
+  keep resolving (#77 review).
+- `RenameFieldListMethodsWithoutArrayParamRector` (SS 5.3 set): resolve arguments by name for named calls, preserve
+  the `$insertBefore` third argument, and only rename when the fields argument is provably a single value (arrays,
+  iterables, mixed and array unions are left unchanged) (#77 review).
 
 ### Added
 - Added curated, machine-readable deprecation data for configuration properties under
