@@ -1,10 +1,10 @@
-# 24 Rules Overview
+# 25 Rules Overview
 
 <br>
 
 ## Categories
 
-- [Rector](#rector) (24)
+- [Rector](#rector) (25)
 
 <br>
 
@@ -356,6 +356,28 @@ Silverstripe 5.4: Replace deprecated null arguments with explicit defaults.
 
 <br>
 
+### SSViewerToTemplateEngineRector
+
+Silverstripe 6.0: Replace `SSViewer::fromString()` in `renderWith()` and `SSViewer::hasTemplate()` with SSTemplateEngine instance calls.
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\Misc\SSViewerToTemplateEngineRector`](../src/Rector/Misc/SSViewerToTemplateEngineRector.php)
+
+```diff
+@@ -1,1 +1,1 @@
+-$html = $record->renderWith(SilverStripe\View\SSViewer::fromString($template));
++$html = SilverStripe\TemplateEngine\SSTemplateEngine::create()->renderString($template, SilverStripe\View\ViewLayerData::create($record));
+```
+
+<br>
+
+```diff
+@@ -1,1 +1,1 @@
+-SilverStripe\View\SSViewer::hasTemplate($templates);
++SilverStripe\TemplateEngine\SSTemplateEngine::create()->hasTemplate($templates);
+```
+
+<br>
+
 ### Silverstripe54MethodCallToStaticCallRector
 
 Silverstripe 5.4: Move deprecated instance calls to their static replacements.
@@ -382,22 +404,6 @@ Silverstripe 5.4: Rename selected static API calls.
 @@ -1,1 +1,1 @@
 -SilverStripe\View\SSViewer::flush();
 +SilverStripe\TemplateEngine\SSTemplateEngine::flush();
-```
-
-<br>
-
-```diff
-@@ -1,1 +1,1 @@
--$html = $record->renderWith(SilverStripe\View\SSViewer::fromString($template));
-+$html = SilverStripe\TemplateEngine\SSTemplateEngine::create()->renderString($template, SilverStripe\View\ViewLayerData::create($record));
-```
-
-<br>
-
-```diff
-@@ -1,1 +1,1 @@
--SilverStripe\View\SSViewer::hasTemplate($templates);
-+SilverStripe\TemplateEngine\SSTemplateEngine::create()->hasTemplate($templates);
 ```
 
 <br>
@@ -500,7 +506,7 @@ Silverstripe 5.4: Replace deprecated `ViewableData::XML_val()` with `obj()->forT
 ```diff
 @@ -1,1 +1,1 @@
 -$value = $record->XML_val('Title');
-+$value = $record->obj('Title')->forTemplate();
++$value = $record->obj('Title')?->forTemplate() ?? '';
 ```
 
 <br>

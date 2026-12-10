@@ -367,6 +367,33 @@
             ]
         },
         {
+            "name": "SSViewerToTemplateEngineRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Misc\\SSViewerToTemplateEngineRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "6.0",
+            "set_versions": [
+                "6.0"
+            ],
+            "description": "Silverstripe 6.0: Replace SSViewer::fromString() in renderWith() and SSViewer::hasTemplate() with SSTemplateEngine instance calls.",
+            "file": "src/Rector/Misc/SSViewerToTemplateEngineRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_6_0"
+            ],
+            "examples": [
+                {
+                    "before": "$html = $record->renderWith(SilverStripe\\View\\SSViewer::fromString($template));",
+                    "after": "$html = SilverStripe\\TemplateEngine\\SSTemplateEngine::create()->renderString($template, SilverStripe\\View\\ViewLayerData::create($record));",
+                    "requires_configuration": false
+                },
+                {
+                    "before": "SilverStripe\\View\\SSViewer::hasTemplate($templates);",
+                    "after": "SilverStripe\\TemplateEngine\\SSTemplateEngine::create()->hasTemplate($templates);",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
             "name": "Silverstripe54MethodCallToStaticCallRector",
             "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Forms\\Silverstripe54MethodCallToStaticCallRector",
             "category": "Silverstripe",
@@ -406,16 +433,6 @@
                 {
                     "before": "SilverStripe\\View\\SSViewer::flush();",
                     "after": "SilverStripe\\TemplateEngine\\SSTemplateEngine::flush();",
-                    "requires_configuration": false
-                },
-                {
-                    "before": "$html = $record->renderWith(SilverStripe\\View\\SSViewer::fromString($template));",
-                    "after": "$html = SilverStripe\\TemplateEngine\\SSTemplateEngine::create()->renderString($template, SilverStripe\\View\\ViewLayerData::create($record));",
-                    "requires_configuration": false
-                },
-                {
-                    "before": "SilverStripe\\View\\SSViewer::hasTemplate($templates);",
-                    "after": "SilverStripe\\TemplateEngine\\SSTemplateEngine::create()->hasTemplate($templates);",
                     "requires_configuration": false
                 }
             ]
@@ -529,7 +546,7 @@
             "examples": [
                 {
                     "before": "$value = $record->XML_val('Title');",
-                    "after": "$value = $record->obj('Title')->forTemplate();",
+                    "after": "$value = $record->obj('Title')?->forTemplate() ?? '';",
                     "requires_configuration": false
                 }
             ]
