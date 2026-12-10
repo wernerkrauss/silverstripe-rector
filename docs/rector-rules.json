@@ -195,6 +195,28 @@
             ]
         },
         {
+            "name": "ListSortLegacyArrayToMapRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\ORM\\ListSortLegacyArrayToMapRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "5.0",
+            "set_versions": [
+                "5.0"
+            ],
+            "description": "Silverstripe 5.0: Convert legacy list-style sort() arrays to the column => direction map",
+            "file": "src/Rector/ORM/ListSortLegacyArrayToMapRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_5_0"
+            ],
+            "examples": [
+                {
+                    "before": "$list->sort(['Title DESC']);\n$list->sort(['Sort', 'Title DESC']);\n$list->sort(['Title' => 'DESC', 'Created ASC']);\n// Raw SQL and dynamic values cannot be converted losslessly and are left unchanged\n$list->sort(['Score + Bonus DESC']);\n$list->sort([$sortField]);",
+                    "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Sort' => 'ASC', 'Title' => 'DESC']);\n$list->sort(['Title' => 'DESC', 'Created' => 'ASC']);\n// Raw SQL and dynamic values cannot be converted losslessly and are left unchanged\n$list->sort(['Score + Bonus DESC']);\n$list->sort([$sortField]);",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
             "name": "ListSortToArrayRector",
             "class": "Netwerkstatt\\SilverstripeRector\\Rector\\ORM\\ListSortToArrayRector",
             "category": "Code Style",
@@ -208,8 +230,8 @@
             ],
             "examples": [
                 {
-                    "before": "$list->sort('Title', 'DESC');\n$list->sort('Title');\n$list->sort('Title ASC, Created DESC');",
-                    "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Title' => 'ASC']);\n$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);",
+                    "before": "$list->sort('Title', 'DESC');\n$list->sort('Title');\n$list->sort('Title ASC, Created DESC');\n// Raw SQL and dynamic values cannot be converted losslessly and are left unchanged\n$list->sort('Score + Bonus DESC');\n$list->sort($sortField);",
+                    "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Title' => 'ASC']);\n$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);\n// Raw SQL and dynamic values cannot be converted losslessly and are left unchanged\n$list->sort('Score + Bonus DESC');\n$list->sort($sortField);",
                     "requires_configuration": false
                 }
             ]
