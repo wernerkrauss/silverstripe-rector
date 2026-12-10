@@ -10,6 +10,8 @@ automatically upgrading deprecated code in Silverstripe CMS projects (SS4 → SS
   AI agents working in this repo.
 - **Environment specifics (WSL2/DDEV):** [`.ai/guidelines/Environment.md`](.ai/guidelines/Environment.md)
 - **Trusted commands:** `.ai.json` (test, lint, fix, stan, ci — via DDEV locally)
+- For pull requests changing migration rules, sets, or fixtures, use the
+  [Silverstripe Rector review skill](.agents/skills/review-silverstripe-rector/SKILL.md).
 
 ## Project layout
 

@@ -30,7 +30,7 @@ This project provides Rector rules for Silverstripe CMS. Development is carried 
 - The test must reproduce the bug or the desired behavior and initially fail.
 - Only after the failing test is established, the implementation is carried out until the test passes.
 - **Fixture Structure**:
-    - Use exactly **one fixture file per test case**.
+    - Use one fixture file per behavioral case. Closely related variants may share a fixture when its name covers them.
     - Give fixtures descriptive names (e.g., `simple_if_has_curr.php.inc`, `negated_if_has_curr.php.inc`).
     - Avoid large, monolithic fixture files containing multiple unrelated scenarios.
 - **Setlist Testing**:
