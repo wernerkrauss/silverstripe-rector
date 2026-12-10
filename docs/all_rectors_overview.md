@@ -1,10 +1,10 @@
-# 23 Rules Overview
+# 24 Rules Overview
 
 <br>
 
 ## Categories
 
-- [Rector](#rector) (23)
+- [Rector](#rector) (24)
 
 <br>
 
@@ -352,6 +352,46 @@ Silverstripe 5.4: Replace deprecated null arguments with explicit defaults.
 @@ -1,1 +1,1 @@
 -$result->addError("Message", "bad", null, null);
 +$result->addError("Message", "bad", "", ValidationResult::CAST_TEXT);
+```
+
+<br>
+
+### ReplaceSuperglobalRequestAccessRector
+
+Silverstripe 4.0: Replace `$_GET` and `$_POST` superglobal access with `HTTPRequest::getVar()/postVar()`
+
+:wrench: **configure it!**
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\Control\ReplaceSuperglobalRequestAccessRector`](../src/Rector/Control/ReplaceSuperglobalRequestAccessRector.php)
+
+```diff
+@@ -1,10 +1,10 @@
+ use SilverStripe\Control\Controller;
+
+ class MyController extends Controller
+ {
+     public function index()
+     {
+-        $foo = $_GET['foo'];
+-        $bar = $_POST['bar'];
++        $foo = $this->getRequest()->getVar('foo');
++        $bar = $this->getRequest()->postVar('bar');
+     }
+ }
+```
+
+<br>
+
+```diff
+@@ -1,7 +1,8 @@
+ class SomeService
+ {
+     public function handle()
+     {
++        // Left unchanged: no Controller::curr() fallback is valid for SS4, SS5 and SS6
+         return $_GET['foo'];
+     }
+ }
 ```
 
 <br>

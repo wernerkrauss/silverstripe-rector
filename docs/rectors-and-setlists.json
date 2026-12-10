@@ -367,6 +367,33 @@
             ]
         },
         {
+            "name": "ReplaceSuperglobalRequestAccessRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Control\\ReplaceSuperglobalRequestAccessRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "4.0",
+            "set_versions": [
+                "4.0"
+            ],
+            "description": "Silverstripe 4.0: Replace $_GET and $_POST superglobal access with HTTPRequest::getVar()/postVar()",
+            "file": "src/Rector/Control/ReplaceSuperglobalRequestAccessRector.php",
+            "configurable": true,
+            "sets": [
+                "SS_4_0"
+            ],
+            "examples": [
+                {
+                    "before": "use SilverStripe\\Control\\Controller;\n\nclass MyController extends Controller\n{\n    public function index()\n    {\n        $foo = $_GET['foo'];\n        $bar = $_POST['bar'];\n    }\n}",
+                    "after": "use SilverStripe\\Control\\Controller;\n\nclass MyController extends Controller\n{\n    public function index()\n    {\n        $foo = $this->getRequest()->getVar('foo');\n        $bar = $this->getRequest()->postVar('bar');\n    }\n}",
+                    "requires_configuration": false
+                },
+                {
+                    "before": "class SomeService\n{\n    public function handle()\n    {\n        return $_GET['foo'];\n    }\n}",
+                    "after": "class SomeService\n{\n    public function handle()\n    {\n        // Left unchanged: no Controller::curr() fallback is valid for SS4, SS5 and SS6\n        return $_GET['foo'];\n    }\n}",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
             "name": "Silverstripe54MethodCallToStaticCallRector",
             "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Forms\\Silverstripe54MethodCallToStaticCallRector",
             "category": "Silverstripe",
@@ -526,6 +553,7 @@
             "includes": [],
             "rules": [
                 "Netwerkstatt\\SilverstripeRector\\Rector\\Config\\StatToConfigGetRector",
+                "Netwerkstatt\\SilverstripeRector\\Rector\\Control\\ReplaceSuperglobalRequestAccessRector",
                 "Netwerkstatt\\SilverstripeRector\\Rector\\DataObject\\EnsureTableNameIsSetRector",
                 "Netwerkstatt\\SilverstripeRector\\Rector\\Misc\\ParentClassToTraitsRector"
             ],
