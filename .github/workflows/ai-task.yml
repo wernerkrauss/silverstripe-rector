@@ -87,6 +87,9 @@ jobs:
             echo "number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
             echo "mode=issue" >> "$GITHUB_OUTPUT"
           fi
+          # The workflow commits and pushes. Prevent the agent from committing on its own,
+          # otherwise its commits are invisible to the commit steps below (see PR #68 incident).
+          printf '\n\nIMPORTANT: Do NOT run git commit or git push yourself. Leave all changes uncommitted in the working tree. The workflow will commit and push them.\n' >> /tmp/task.md
           echo "### Task" >> "$GITHUB_STEP_SUMMARY"
           cat /tmp/task.md >> "$GITHUB_STEP_SUMMARY"
 
@@ -131,6 +134,29 @@ jobs:
                --max-turns 100 \
                --output json 2>&1 | tee /tmp/vibe-output.json
 
+      - name: Save agent changes (diff)
+        if: always()
+        env:
+          PR_BRANCH: ${{ github.event_name == 'pull_request_review' && github.event.pull_request.head.ref || '' }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # Belt and braces: keep the agent's work even if the commit steps below fail.
+          if [ -n "$PR_BRANCH" ]; then
+            BASE="origin/$PR_BRANCH"
+          else
+            BASE="origin/$DEFAULT_BRANCH"
+          fi
+          { git diff "$BASE" -- . || true; git diff || true; } > /tmp/agent-changes.patch
+      - name: Upload agent changes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-changes
+          path: |
+            /tmp/agent-changes.patch
+            /tmp/vibe-output.json
+          if-no-files-found: ignore
+
       - name: Commit changes and create pull request
         if: github.event_name != 'pull_request_review'
         env:
@@ -138,15 +164,20 @@ jobs:
           ISSUE_NUMBER: ${{ steps.task.outputs.number }}
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain)" ]; then
+          # Detect both uncommitted changes and commits the agent made on its own
+          UNCOMMITTED="$(git status --porcelain)"
+          UNPUSHED="$(git log "$BRANCH" --not --remotes --oneline)"
+          if [ -z "$UNCOMMITTED" ] && [ -z "$UNPUSHED" ]; then
             echo "No changes produced by the agent."
             if [ -n "$ISSUE_NUMBER" ]; then
               gh issue comment "$ISSUE_NUMBER" --body "🤖 Mistral Code finished, but produced no changes. See [run logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
             fi
             exit 0
           fi
-          git add -A
-          git commit -m "AI task: $(head -n1 /tmp/task.md | cut -c1-72)"
+          if [ -n "$UNCOMMITTED" ]; then
+            git add -A
+            git commit -m "AI task: $(head -n1 /tmp/task.md | cut -c1-72)"
+          fi
           git push origin "$BRANCH"
           PR_URL=$(gh pr create \
             --title "AI task: $(head -n1 /tmp/task.md | cut -c1-72)" \
@@ -167,14 +198,19 @@ jobs:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain)" ]; then
+          # Detect both uncommitted changes and commits the agent made on its own
+          UNCOMMITTED="$(git status --porcelain)"
+          UNPUSHED="$(git log "$PR_BRANCH" --not --remotes --oneline)"
+          if [ -z "$UNCOMMITTED" ] && [ -z "$UNPUSHED" ]; then
             echo "No changes produced by the agent."
             gh pr comment ${{ steps.task.outputs.number }} --body "🤖 Mistral Code finished the review task, but produced no changes. See [run logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
             exit 0
           fi
-          git config user.name "mistral-code-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add -A
-          git commit -m "AI review task: $(head -n1 /tmp/task.md | cut -c1-72)"
+          if [ -n "$UNCOMMITTED" ]; then
+            git config user.name "mistral-code-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "AI review task: $(head -n1 /tmp/task.md | cut -c1-72)"
+          fi
           git push origin "$PR_BRANCH"
           gh pr comment ${{ steps.task.outputs.number }} --body "🤖 Mistral Code pushed follow-up commits addressing the review. See [run logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
