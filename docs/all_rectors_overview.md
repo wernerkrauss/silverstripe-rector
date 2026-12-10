@@ -1,10 +1,10 @@
-# 23 Rules Overview
+# 24 Rules Overview
 
 <br>
 
 ## Categories
 
-- [Rector](#rector) (23)
+- [Rector](#rector) (24)
 
 <br>
 
@@ -26,6 +26,51 @@ Code Style: Adds `@config` property to predefined private statics, e.g. `$db` or
 +    * @config
 +    */
      private static $db = [];
+ }
+```
+
+<br>
+
+### AddOwnsForFileRelationsRector
+
+Code Style: Add missing `$owns` entries for relations to File and Image declared via `$has_one`, `$has_many` or `$many_many`. Owning a File/Image relation makes Silverstripe publish the related file together with the owner; be aware that recursive publishing can publish draft changes to a shared file (see https://docs.silverstripe.org/en/4/changelogs/4.0.0/#ownership).
+
+:wrench: **configure it!**
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\DataObject\AddOwnsForFileRelationsRector`](../src/Rector/DataObject/AddOwnsForFileRelationsRector.php)
+
+```diff
+@@ -1,9 +1,13 @@
+ use SilverStripe\Assets\Image;
+ use SilverStripe\ORM\DataObject;
+
+ class Product extends DataObject
+ {
+     private static $has_one = [
+         'Image' => Image::class,
+     ];
++
++    private static $owns = [
++        'Image',
++    ];
+ }
+```
+
+<br>
+
+```diff
+@@ -1,8 +1,12 @@
+ use SilverStripe\ORM\DataObject;
+
+ class Product extends DataObject
+ {
+     private static $has_one = [
+         'Attachment' => \Vendor\Module\Document::class,
+     ];
++
++    private static $owns = [
++        'Attachment',
++    ];
  }
 ```
 
