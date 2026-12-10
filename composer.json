@@ -19,6 +19,9 @@
     "phpstan/phpstan": "^2",
     "rector/swiss-knife": "^2.4"
   },
+  "suggest": {
+    "wernerkrauss/silverstripe-config-deprecations": "Provides `sake config:deprecated`, which audits the project config (incl. YAML files) against the deprecation data in resources/deprecations/"
+  },
   "autoload": {
     "psr-4": {
       "Netwerkstatt\\SilverstripeRector\\": "src/",

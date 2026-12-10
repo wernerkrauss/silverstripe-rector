@@ -1,0 +1,32 @@
+# Deprecated Silverstripe configuration properties for Silverstripe 6.1.
+#
+# Curated from the official changelog:
+# https://docs.silverstripe.org/en/6/changelogs/6.1.0/#api-changes
+#
+# This file is the central data source for the `sake config:deprecated` audit
+# provided by the suggested module wernerkrauss/silverstripe-config-deprecations.
+# It is intentionally limited to *configuration property* deprecations - code
+# deprecations (methods, classes) are covered by the Rector rules in config/.
+#
+# Format per property:
+#   deprecated_in: version in which the property was deprecated
+#   removed_in:    version in which the property was removed (null if still present)
+#   message:       deprecation message (as in the changelog / @deprecated docblock)
+#   changelog:     link to the changelog entry
+SilverStripe\Control\Session:
+  session_store_path:
+    deprecated_in: 6.1.0
+    removed_in: null
+    message: 'Use `session.save_path` in ini configuration instead.'
+    changelog: 'https://docs.silverstripe.org/en/6/changelogs/6.1.0/#api-changes'
+  sessionCacheLimiter:
+    deprecated_in: 6.1.0
+    removed_in: null
+    message: 'Will be removed without equivalent functionality to replace it in a future major release.'
+    changelog: 'https://docs.silverstripe.org/en/6/changelogs/6.1.0/#api-changes'
+SilverStripe\UserForms\Model\UserForm:
+  upgrade_on_build:
+    deprecated_in: 6.1.0
+    removed_in: null
+    message: 'Will be removed without equivalent functionality to replace it in a future major release.'
+    changelog: 'https://docs.silverstripe.org/en/6/changelogs/6.1.0/#api-changes'

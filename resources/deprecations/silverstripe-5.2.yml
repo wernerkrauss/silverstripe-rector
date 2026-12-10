@@ -1,0 +1,19 @@
+# Deprecated Silverstripe configuration properties for Silverstripe 5.2.
+#
+# Curated from the official changelog:
+# https://docs.silverstripe.org/en/5/changelogs/5.2.0/#deprecated-api
+#
+# Consumed by the suggested module wernerkrauss/silverstripe-config-deprecations
+# (`sake config:deprecated`). See silverstripe-6.1.yml for the format.
+SilverStripe\ORM\DataObject:
+  subclass_access:
+    deprecated_in: 5.2.0
+    removed_in: 6.0.0
+    message: 'Configuration property DataObject.subclass_access is deprecated and will be removed in a future major release.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.2.0/#deprecated-api'
+SilverStripe\CMS\Model\SiteTree:
+  hide_ancestor:
+    deprecated_in: 5.2.0
+    removed_in: 6.0.0
+    message: 'The SiteTree.hide_ancestor configuration property has been deprecated. Use SiteTree.hide_pagetypes instead.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.2.0/#deprecated-api'

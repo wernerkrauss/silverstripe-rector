@@ -14,6 +14,7 @@ A developer utility for automatically upgrading deprecated code for Silverstripe
 - [Docs](#docs)
 - [IDE Support (PHPStorm)](#ide-support-phpstorm)
 - [Other useful modules you should know about](#other-useful-modules-you-should-know-about)
+- [Deprecated configuration data](#deprecated-configuration-data)
 - [Developing](#developing)
 - [TODO](#todo)
 - [Thanks to](#thanks-to)
@@ -149,6 +150,31 @@ To fix this in PHPStorm:
 
 ## Other useful modules you should know about
 * [cambis/silverstripe-rector](https://packagist.org/packages/cambis/silverstripe-rector)
+* [wernerkrauss/silverstripe-config-deprecations](https://github.com/wernerkrauss/silverstripe-config-deprecations) - provides `sake config:deprecated`, which audits the merged project config (incl. YAML config files) for deprecated or removed configuration properties, using the deprecation data shipped in [`resources/deprecations/`](resources/deprecations)
+
+## Deprecated configuration data
+
+Rector can only rewrite PHP code - it cannot see YAML config. For deprecated **configuration properties**,
+this package ships curated, machine-readable data in [`resources/deprecations/`](resources/deprecations),
+one YAML file per Silverstripe changelog version (e.g. `silverstripe-6.1.yml`):
+
+```yaml
+SilverStripe\Control\Session:
+  session_store_path:
+    deprecated_in: 6.1.0      # version in which the property was deprecated
+    removed_in: null         # version in which it was removed (null if still present)
+    message: 'Use `session.save_path` in ini configuration instead.'
+    changelog: 'https://docs.silverstripe.org/en/6/changelogs/6.1.0/#api-changes'
+```
+
+The data is curated from the official changelogs (see `docs/todos/`) and consumed by
+[wernerkrauss/silverstripe-config-deprecations](https://github.com/wernerkrauss/silverstripe-config-deprecations)
+to report deprecated/removed config in YAML files - including the file each value comes from - e.g. in CI:
+
+```bash
+composer require --dev wernerkrauss/silverstripe-config-deprecations
+vendor/bin/sake config:deprecated --fail-on=removed
+```
 
 ## Developing
 This module provides Composer scripts for environments without DDEV. The equivalent DDEV commands add the

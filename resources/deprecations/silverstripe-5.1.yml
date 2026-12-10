@@ -1,0 +1,13 @@
+# Deprecated Silverstripe configuration properties for Silverstripe 5.1.
+#
+# Curated from the official changelog:
+# https://docs.silverstripe.org/en/5/changelogs/5.1.0/#deprecated-api
+#
+# Consumed by the suggested module wernerkrauss/silverstripe-config-deprecations
+# (`sake config:deprecated`). See silverstripe-6.1.yml for the format.
+SilverStripe\Dev\BuildTask:
+  enabled:
+    deprecated_in: 5.1.0
+    removed_in: 6.0.0
+    message: 'The BuildTask::$enabled property is deprecated. Use the is_enabled configuration property instead.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.1.0/#deprecated-api'

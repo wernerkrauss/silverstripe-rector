@@ -1,0 +1,52 @@
+# Deprecated Silverstripe configuration properties for Silverstripe 5.4.
+#
+# Curated from the official changelog:
+# https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api
+#
+# Consumed by the suggested module wernerkrauss/silverstripe-config-deprecations
+# (`sake config:deprecated`). See silverstripe-6.1.yml for the format.
+SilverStripe\Admin\LeftAndMain:
+  tree_class:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The LeftAndMain.tree_class configuration property has been deprecated. It will be renamed to model_class.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
+SilverStripe\Elemental\Model\BaseElement:
+  description:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The BaseElement.description configuration property has been deprecated. Use DataObject.class_description instead.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
+SilverStripe\CMS\Model\SiteTree:
+  description:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The SiteTree.description configuration property has been deprecated. Use DataObject.class_description instead.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
+  need_permission:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The SiteTree.need_permission configuration property has been deprecated. Use SiteTree::canCreate() instead.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
+  icon:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The SiteTree.icon configuration property has been deprecated. It will be renamed to cms_icon.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
+  icon_class:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The SiteTree.icon_class configuration property has been deprecated. It will be renamed to cms_icon_class.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
+SilverStripe\Control\HTTP:
+  ignoreDeprecatedCaching:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The HTTP.ignoreDeprecatedCaching configuration property has been deprecated. It will be removed without equivalent functionality to replace it.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
+SilverStripe\Forms\HTMLEditorField:
+  fixed_row_height:
+    deprecated_in: 5.4.0
+    removed_in: 6.0.0
+    message: 'The HTMLEditorField.fixed_row_height configuration property has been deprecated. It will be replaced with SilverStripe\Forms\HTMLEditor\HTMLEditorConfig.fixed_row_height.'
+    changelog: 'https://docs.silverstripe.org/en/5/changelogs/5.4.0/#deprecated-api'
