@@ -25,9 +25,9 @@ class MyDataObject extends DataObject
 {
     public function doSomething()
     {
-        $obj = DataObject::get(self::class)->setUseCache(true)->byID(1);
-        $obj2 = DataObject::get(self::class)->setUseCache(true)->filter(['ID' => 2])->first();
-        DataObject::get(self::class)->setUseCache(true)->byID(3)->delete();
+        $obj = \SilverStripe\ORM\DataObject::get(self::class)->setUseCache(true)->byID(1);
+        $obj2 = \SilverStripe\ORM\DataObject::get(self::class)->setUseCache(true)->filter(['ID' => 2])->first();
+        \SilverStripe\ORM\DataObject::get(self::class)->setUseCache(true)->byID(3)->delete();
     }
 }
 ?>

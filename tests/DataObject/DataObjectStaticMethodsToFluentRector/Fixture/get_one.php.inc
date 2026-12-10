@@ -16,6 +16,6 @@ namespace Netwerkstatt\SilverstripeRector\Tests\DataObject\DataObjectStaticMetho
 use SilverStripe\ORM\DataObject;
 
 $filter = ['ID' => 1];
-$obj = DataObject::get(DataObject::class)->setUseCache(true)->filter($filter)->first();
-$obj2 = DataObject::get(DataObject::class)->setUseCache(true)->first();
+$obj = \SilverStripe\ORM\DataObject::get(DataObject::class)->setUseCache(true)->filter($filter)->first();
+$obj2 = \SilverStripe\ORM\DataObject::get(DataObject::class)->setUseCache(true)->first();
 ?>

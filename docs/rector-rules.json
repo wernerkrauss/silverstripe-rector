@@ -81,7 +81,7 @@
             "examples": [
                 {
                     "before": "DataObject::get_by_id($className, $id);\nDataObject::get_one($className, $filter);\nDataObject::delete_by_id($className, $id);",
-                    "after": "DataObject::get($className)->setUseCache(true)->byID($id);\nDataObject::get($className)->setUseCache(true)->filter($filter)->first();\nDataObject::get($className)->setUseCache(true)->byID($id)->delete();",
+                    "after": "\\SilverStripe\\ORM\\DataObject::get($className)->setUseCache(true)->byID($id);\n\\SilverStripe\\ORM\\DataObject::get($className)->setUseCache(true)->filter($filter)->first();\n\\SilverStripe\\ORM\\DataObject::get($className)->setUseCache(true)->byID($id)->delete();",
                     "requires_configuration": false
                 }
             ]
@@ -308,7 +308,7 @@
             "set_versions": [
                 "5.3"
             ],
-            "description": "Silverstripe 5.3: Renames FieldList plural methods to singular if second argument is not an array",
+            "description": "Silverstripe 5.3: Renames FieldList plural methods to singular if the fields argument is not an array",
             "file": "src/Rector/Misc/RenameFieldListMethodsWithoutArrayParamRector.php",
             "configurable": false,
             "sets": [

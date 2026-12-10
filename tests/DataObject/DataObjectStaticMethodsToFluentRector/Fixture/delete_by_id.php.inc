@@ -13,5 +13,5 @@ namespace Netwerkstatt\SilverstripeRector\Tests\DataObject\DataObjectStaticMetho
 
 use SilverStripe\ORM\DataObject;
 
-DataObject::get(DataObject::class)->setUseCache(true)->byID(123)->delete();
+\SilverStripe\ORM\DataObject::get(DataObject::class)->setUseCache(true)->byID(123)->delete();
 ?>

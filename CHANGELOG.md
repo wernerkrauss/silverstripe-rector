@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `DataObjectStaticMethodsToFluentRector` (SS 6.1 set): preserve the `$cache` argument of `get_by_id()`/`get_one()`
+  (e.g. `get_by_id('Page', 5, false)` no longer becomes `setUseCache(true)`), preserve the `$orderby`/`$sort`
+  argument of `get_one()` as `->sort(...)`, handle subclass calls without class argument since CMS 5.0.0
+  (e.g. `MyPage::get_one(['Title' => 'x'])` now rewrites to `MyPage::get()->...->first()` instead of querying
+  `DataObject`), and skip calls with named arguments.
+- `RenameFieldListMethodsWithoutArrayParamRector` (SS 5.3 set): only rename `addFieldsToTab()`/`removeFieldsFromTab()`
+  on `SilverStripe\Forms\FieldList` receivers with exactly two arguments, avoiding false positives on unrelated
+  classes with the same method names.
+- `DataObjectStaticMethodsToFluentRector` (SS 6.1 set): preserve an explicit `::class` first argument on subclass
+  calls, treat subclass shorthand `Article::get_by_id(42, false)` as ID + cache, map string (SQL) filters to
+  `->where()` and skip empty filters, and emit a fully qualified `\SilverStripe\ORM\DataObject` so aliased imports
+  keep resolving (#77 review).
+- `RenameFieldListMethodsWithoutArrayParamRector` (SS 5.3 set): resolve arguments by name for named calls, preserve
+  the `$insertBefore` third argument, and only rename when the fields argument is provably a single value (arrays,
+  iterables, mixed and array unions are left unchanged) (#77 review).
+
 ### Added
 - Added curated, machine-readable deprecation data for configuration properties under
   `resources/deprecations/` - one YAML file per Silverstripe changelog version (4.13, 5.1, 5.2, 5.4, 6.1, 6.2),

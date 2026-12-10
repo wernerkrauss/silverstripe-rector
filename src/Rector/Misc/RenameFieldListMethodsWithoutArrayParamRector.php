@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Identifier;
+use PHPStan\Type\ObjectType;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\Contract\DocumentedRuleInterface;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -24,7 +25,7 @@ final class RenameFieldListMethodsWithoutArrayParamRector extends AbstractRector
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Silverstripe 5.3: Renames FieldList plural methods to singular if second argument is not an array',
+            'Silverstripe 5.3: Renames FieldList plural methods to singular if the fields argument is not an array',
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
@@ -58,24 +59,52 @@ CODE_SAMPLE
             return null;
         }
 
-        // We need at least 2 args: ($tabName, $fieldOrFields)
-        if (count($node->args) < 2) {
+        if (!$this->isObjectType($node->var, new ObjectType(\SilverStripe\Forms\FieldList::class))) {
             return null;
         }
 
-        // If the second argument is an array, keep plural method name
-        $secondArgValue = $node->args[1]->value;
-        if ($secondArgValue instanceof Array_) {
+        // Source methods accept ($tabName, $fields, $insertBefore = null)
+        if (count($node->args) < 2 || count($node->args) > 3) {
             return null;
         }
 
-        // Also skip variables or expressions that resolve to an array
-        if ($this->getType($secondArgValue)->isArray()->yes()) {
+        // Resolve the fields argument by name, so named calls are not misread positionally
+        $fieldsArg = $this->getArgByName($node->args, 'fields') ?? $node->args[1];
+        $fieldsValue = $fieldsArg->value;
+
+        // If the fields argument is an array literal, keep the plural method name
+        if ($fieldsValue instanceof Array_) {
             return null;
         }
 
-        // Change method name to singular version
+        // Only rewrite when we can prove a single value: anything that is or may be
+        // iterable (arrays, iterables, mixed, array unions) stays unchanged
+        if (! $this->getType($fieldsValue)->isIterable()->no()) {
+            return null;
+        }
+
+        // Change method name to singular version; the singular parameter is $field
         $node->name = new Identifier(self::METHOD_MAP[$methodName]);
+        foreach ($node->args as $arg) {
+            if ($arg->name !== null && $arg->name->toString() === 'fields') {
+                $arg->name = new Identifier('field');
+            }
+        }
+
         return $node;
+    }
+
+    /**
+     * @param array<\PhpParser\Node\Arg> $args
+     */
+    private function getArgByName(array $args, string $name): ?\PhpParser\Node\Arg
+    {
+        foreach ($args as $arg) {
+            if ($arg->name !== null && $arg->name->toString() === $name) {
+                return $arg;
+            }
+        }
+
+        return null;
     }
 }

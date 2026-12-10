@@ -85,9 +85,9 @@ Silverstripe 6.1: Replace DataObject static methods `get_by_id()`, `get_one()`, 
 -DataObject::get_by_id($className, $id);
 -DataObject::get_one($className, $filter);
 -DataObject::delete_by_id($className, $id);
-+DataObject::get($className)->setUseCache(true)->byID($id);
-+DataObject::get($className)->setUseCache(true)->filter($filter)->first();
-+DataObject::get($className)->setUseCache(true)->byID($id)->delete();
++\SilverStripe\ORM\DataObject::get($className)->setUseCache(true)->byID($id);
++\SilverStripe\ORM\DataObject::get($className)->setUseCache(true)->filter($filter)->first();
++\SilverStripe\ORM\DataObject::get($className)->setUseCache(true)->byID($id)->delete();
 ```
 
 <br>
@@ -309,7 +309,7 @@ Silverstripe: Remove deprecation comments that are no longer applicable after up
 
 ### RenameFieldListMethodsWithoutArrayParamRector
 
-Silverstripe 5.3: Renames FieldList plural methods to singular if second argument is not an array
+Silverstripe 5.3: Renames FieldList plural methods to singular if the fields argument is not an array
 
 - class: [`Netwerkstatt\SilverstripeRector\Rector\Misc\RenameFieldListMethodsWithoutArrayParamRector`](../src/Rector/Misc/RenameFieldListMethodsWithoutArrayParamRector.php)
 
