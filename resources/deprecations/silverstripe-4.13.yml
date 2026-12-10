@@ -1,0 +1,13 @@
+# Deprecated Silverstripe configuration properties for Silverstripe 4.13.
+#
+# Curated from the official changelog:
+# https://docs.silverstripe.org/en/4/changelogs/4.13.0/#deprecated-api
+#
+# Consumed by the suggested module wernerkrauss/silverstripe-config-deprecations
+# (`sake config:deprecated`). See silverstripe-6.1.yml for the format.
+SilverStripe\Control\Director:
+  alternate_public_dir:
+    deprecated_in: 4.13.0
+    removed_in: 5.0.0
+    message: 'Will be removed without equivalent functionality to replace it.'
+    changelog: 'https://docs.silverstripe.org/en/4/changelogs/4.13.0/#deprecated-api'

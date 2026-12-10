@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Added curated, machine-readable deprecation data for configuration properties under
+  `resources/deprecations/` - one YAML file per Silverstripe changelog version (4.13, 5.1, 5.2, 5.4, 6.1, 6.2),
+  each entry with `deprecated_in`, `removed_in`, `message` and `changelog` link. Rector cannot rewrite YAML
+  config, so this data is consumed by the suggested `wernerkrauss/silverstripe-config-deprecations` module
+  (`sake config:deprecated`) to audit YAML/PHP config in projects, including the file each value comes from
+  (relates to [#29](https://github.com/wernerkrauss/silverstripe-rector/issues/29)).
+- Added composer `suggest` entry for `wernerkrauss/silverstripe-config-deprecations`.
+- Added a "Deprecated configuration data" section to the README documenting the data format and CI usage.
+
 ## [1.4] - 2026-11-06
 
 ### Added

@@ -1,0 +1,13 @@
+# Deprecated Silverstripe configuration properties for Silverstripe 6.2.
+#
+# Curated from the official changelog:
+# https://docs.silverstripe.org/en/6/changelogs/6.2.0/#api-changes
+#
+# Consumed by the suggested module wernerkrauss/silverstripe-config-deprecations
+# (`sake config:deprecated`). See silverstripe-6.1.yml for the format.
+SilverStripe\View\SSViewer:
+  enable_base_tag:
+    deprecated_in: 6.2.0
+    removed_in: null
+    message: 'Config SilverStripe\View\SSViewer.enable_base_tag is deprecated. Use of `<% base_tag %>` in templates has been deprecated, as the base tag is not necessary for Silverstripe CMS to work.'
+    changelog: 'https://docs.silverstripe.org/en/6/changelogs/6.2.0/#api-changes'
