@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `DataObjectStaticMethodsToFluentRector` (SS 6.1 set): preserve the `$cache` argument of `get_by_id()`/`get_one()`
+  (e.g. `get_by_id('Page', 5, false)` no longer becomes `setUseCache(true)`), preserve the `$orderby`/`$sort`
+  argument of `get_one()` as `->sort(...)`, handle subclass calls without class argument since CMS 5.0.0
+  (e.g. `MyPage::get_one(['Title' => 'x'])` now rewrites to `MyPage::get()->...->first()` instead of querying
+  `DataObject`), and skip calls with named arguments.
+- `RenameFieldListMethodsWithoutArrayParamRector` (SS 5.3 set): only rename `addFieldsToTab()`/`removeFieldsFromTab()`
+  on `SilverStripe\Forms\FieldList` receivers with exactly two arguments, avoiding false positives on unrelated
+  classes with the same method names.
+
 ### Added
 - Added curated, machine-readable deprecation data for configuration properties under
   `resources/deprecations/` - one YAML file per Silverstripe changelog version (4.13, 5.1, 5.2, 5.4, 6.1, 6.2),

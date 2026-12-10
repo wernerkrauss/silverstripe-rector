@@ -9,8 +9,7 @@ use SilverStripe\Forms\TextField;
 
 class SomeClass
 {
-    public function getCMSFields() {
-        $fields = FieldList::create();
+    public function updateCMSFields(FieldList $fields) {
         $myfield = TextField::create('MyField');
         $fields->addFieldsToTab('Root.Main', $myfield);
     }
@@ -28,8 +27,7 @@ use SilverStripe\Forms\TextField;
 
 class SomeClass
 {
-    public function getCMSFields() {
-        $fields = FieldList::create();
+    public function updateCMSFields(FieldList $fields) {
         $myfield = TextField::create('MyField');
         $fields->addFieldToTab('Root.Main', $myfield);
     }

@@ -9,6 +9,7 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Identifier;
+use PHPStan\Type\ObjectType;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\Contract\DocumentedRuleInterface;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -58,8 +59,12 @@ CODE_SAMPLE
             return null;
         }
 
-        // We need at least 2 args: ($tabName, $fieldOrFields)
-        if (count($node->args) < 2) {
+        if (!$this->isObjectType($node->var, new ObjectType(\SilverStripe\Forms\FieldList::class))) {
+            return null;
+        }
+
+        // We need exactly 2 args: ($tabName, $fieldOrFields)
+        if (count($node->args) !== 2) {
             return null;
         }
 

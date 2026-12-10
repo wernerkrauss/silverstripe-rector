@@ -75,7 +75,7 @@ CODE_SAMPLE
 
     private function refactorGetById(StaticCall $node): ?Node
     {
-        if (count($node->args) < 2) {
+        if (count($node->args) < 2 || $this->hasNamedArgs($node)) {
             return null;
         }
 
@@ -86,7 +86,7 @@ CODE_SAMPLE
         $setUseCacheCall = $this->nodeFactory->createMethodCall(
             $getCall,
             'setUseCache',
-            [new Arg($this->nodeFactory->createTrue())]
+            [$this->buildCacheArg($node->args[2] ?? null)]
         );
 
         return $this->nodeFactory->createMethodCall($setUseCacheCall, 'byID', [$idArg]);
@@ -94,18 +94,36 @@ CODE_SAMPLE
 
     private function refactorGetOne(StaticCall $node): ?Node
     {
-        if (count($node->args) < 1) {
+        if ($this->hasNamedArgs($node)) {
             return null;
         }
 
-        $classNameArg = $node->args[0];
-        $filterArg = $node->args[1] ?? null;
+        // Since CMS 5.0.0 get_one() can be called on a subclass without the class argument
+        // (e.g. MyPage::get_one(['Title' => 'x'])). Only when called on DataObject itself
+        // is the first argument the class name.
+        if ($this->getName($node->class) === \SilverStripe\ORM\DataObject::class) {
+            if (count($node->args) < 1) {
+                return null;
+            }
 
-        $getCall = new StaticCall(new Node\Name('DataObject'), 'get', [$classNameArg]);
+            $filterArg = $node->args[1] ?? null;
+            $cacheArg = $node->args[2] ?? null;
+            $sortArg = $node->args[3] ?? null;
+            $getClass = new Node\Name('DataObject');
+            $getArgs = [$node->args[0]];
+        } else {
+            $filterArg = $node->args[0] ?? null;
+            $cacheArg = $node->args[1] ?? null;
+            $sortArg = $node->args[2] ?? null;
+            $getClass = $node->class;
+            $getArgs = [];
+        }
+
+        $getCall = new StaticCall($getClass, 'get', $getArgs);
         $setUseCacheCall = $this->nodeFactory->createMethodCall(
             $getCall,
             'setUseCache',
-            [new Arg($this->nodeFactory->createTrue())]
+            [$this->buildCacheArg($cacheArg)]
         );
 
         $currentCall = $setUseCacheCall;
@@ -113,12 +131,51 @@ CODE_SAMPLE
             $currentCall = $this->nodeFactory->createMethodCall($currentCall, 'filter', [$filterArg]);
         }
 
+        if ($sortArg !== null && !$this->isEmptyString($sortArg->value)) {
+            $currentCall = $this->nodeFactory->createMethodCall($currentCall, 'sort', [$sortArg]);
+        }
+
         return $this->nodeFactory->createMethodCall($currentCall, 'first');
+    }
+
+    private function hasNamedArgs(StaticCall $node): bool
+    {
+        foreach ($node->args as $arg) {
+            if ($arg->name !== null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function buildCacheArg(?Arg $cacheArg): Arg
+    {
+        if ($cacheArg === null) {
+            return new Arg($this->nodeFactory->createTrue());
+        }
+
+        if ($cacheArg->value instanceof \PhpParser\Node\Expr\ConstFetch) {
+            if ($this->isName($cacheArg->value->name, 'true')) {
+                return new Arg($this->nodeFactory->createTrue());
+            }
+
+            if ($this->isName($cacheArg->value->name, 'false')) {
+                return new Arg($this->nodeFactory->createFalse());
+            }
+        }
+
+        return $cacheArg;
+    }
+
+    private function isEmptyString(\PhpParser\Node\Expr $expr): bool
+    {
+        return $expr instanceof \PhpParser\Node\Scalar\String_ && $expr->value === '';
     }
 
     private function refactorDeleteById(StaticCall $node): ?Node
     {
-        if (count($node->args) < 2) {
+        if (count($node->args) < 2 || $this->hasNamedArgs($node)) {
             return null;
         }
 
