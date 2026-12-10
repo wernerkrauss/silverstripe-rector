@@ -6,7 +6,6 @@ namespace Netwerkstatt\SilverstripeRector\Rector\Forms;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Scalar\String_;
 use PHPStan\Type\ObjectType;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -23,17 +22,19 @@ final class FieldListStringNameFirstRector extends AbstractRector implements Doc
     {
         return new RuleDefinition(
             'Silverstripe 5.0: FieldList::insertAfter()/insertBefore() now take the field name (string) as the '
-            . 'first argument and the field as the second. Calls with the old argument order are swapped.',
+            . 'first argument and the field as the second, with an optional $appendIfMissing flag as the third. '
+            . 'Calls with the old argument order are swapped; the anchor is recognised as a string literal or a '
+            . 'string-typed expression.',
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
 $fields->insertAfter($myField, 'Title');
-$fields->insertBefore($myField, 'Title');
+$fields->insertBefore($myField, 'Title', false);
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
 $fields->insertAfter('Title', $myField);
-$fields->insertBefore('Title', $myField);
+$fields->insertBefore('Title', $myField, false);
 CODE_SAMPLE
                 ),
             ]
@@ -61,16 +62,32 @@ CODE_SAMPLE
             return null;
         }
 
-        if (count($node->args) !== 2) {
+        if (count($node->args) < 2 || count($node->args) > 3) {
             return null;
+        }
+
+        // Named arguments refer to the old parameter names; swapping them would produce invalid calls.
+        foreach ($node->args as $arg) {
+            if ($arg->name !== null) {
+                return null;
+            }
         }
 
         [$first, $second] = $node->args;
-        if ($first->value instanceof String_ || !$second->value instanceof String_) {
+        $firstType = $this->getType($first->value);
+        $secondType = $this->getType($second->value);
+
+        // Already uses the CMS 5 signature (string name first).
+        if ($firstType->isString()->yes()) {
             return null;
         }
 
-        $node->args = [$second, $first];
+        // Old signature: field first, string name (literal or typed) second.
+        if (!$secondType->isString()->yes()) {
+            return null;
+        }
+
+        $node->args = array_merge([$second, $first], array_slice($node->args, 2));
         return $node;
     }
 }

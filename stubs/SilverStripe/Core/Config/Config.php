@@ -25,11 +25,11 @@ class Config
     {
     }
 
-    public function set($class, $name, $value)
+    public function set($class, $name, $data)
     {
     }
 
-    public function merge($class, $name, $value)
+    public function merge($class, $name, $data)
     {
     }
 }

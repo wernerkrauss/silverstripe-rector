@@ -25,4 +25,12 @@ class DataObject
     public static function get_by_id($class, $id)
     {
     }
+
+    public function publishRecursive()
+    {
+    }
+
+    public function copyVersionToStage($fromStage, $toStage)
+    {
+    }
 }

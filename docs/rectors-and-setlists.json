@@ -42,6 +42,28 @@
             ]
         },
         {
+            "name": "ConfigUpdateToSetMergeRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Config\\ConfigUpdateToSetMergeRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "5.0",
+            "set_versions": [
+                "5.0"
+            ],
+            "description": "Silverstripe 5.0: Replace deprecated Config::inst()->update() with Config::modify()->set() or Config::modify()->merge(). Proven array values are merged (set() would drop existing keys), proven non-array values are set, ambiguous value types are left unchanged. Named arguments are resolved by name and emitted positionally for the target signature.",
+            "file": "src/Rector/Config/ConfigUpdateToSetMergeRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_5_0"
+            ],
+            "examples": [
+                {
+                    "before": "use SilverStripe\\Core\\Config\\Config;\n\nConfig::inst()->update('MyClass', 'my_prop', 'value');\nConfig::inst()->update('MyClass', 'my_list', ['a' => 'b']);\nConfig::inst()->update(class: 'MyClass', name: 'flag', value: false);",
+                    "after": "use SilverStripe\\Core\\Config\\Config;\n\nConfig::modify()->set('MyClass', 'my_prop', 'value');\nConfig::modify()->merge('MyClass', 'my_list', ['a' => 'b']);\nConfig::modify()->set('MyClass', 'flag', false);",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
             "name": "DataObjectGetByIdToByIDRector",
             "class": "Netwerkstatt\\SilverstripeRector\\Rector\\DataObject\\DataObjectGetByIdToByIDRector",
             "category": "Code Style",
@@ -104,6 +126,28 @@
                 {
                     "before": "class SomeClass extends \\SilverStripe\\ORM\\DataObject\n{\n    private static $db = [];\n}",
                     "after": "class SomeClass extends \\SilverStripe\\ORM\\DataObject\n{\n    private static $table_name = 'SomeClass';\n\n    private static $db = [];\n}",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
+            "name": "FieldListStringNameFirstRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Forms\\FieldListStringNameFirstRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "5.0",
+            "set_versions": [
+                "5.0"
+            ],
+            "description": "Silverstripe 5.0: FieldList::insertAfter()/insertBefore() now take the field name (string) as the first argument and the field as the second, with an optional $appendIfMissing flag as the third. Calls with the old argument order are swapped; the anchor is recognised as a string literal or a string-typed expression.",
+            "file": "src/Rector/Forms/FieldListStringNameFirstRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_5_0"
+            ],
+            "examples": [
+                {
+                    "before": "$fields->insertAfter($myField, 'Title');\n$fields->insertBefore($myField, 'Title', false);",
+                    "after": "$fields->insertAfter('Title', $myField);\n$fields->insertBefore('Title', $myField, false);",
                     "requires_configuration": false
                 }
             ]
@@ -210,6 +254,28 @@
                 {
                     "before": "$list->sort('Title', 'DESC');\n$list->sort('Title');\n$list->sort('Title ASC, Created DESC');",
                     "after": "$list->sort(['Title' => 'DESC']);\n$list->sort(['Title' => 'ASC']);\n$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);",
+                    "requires_configuration": false
+                }
+            ]
+        },
+        {
+            "name": "OrderByRandToShuffleRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\ORM\\OrderByRandToShuffleRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "5.1",
+            "set_versions": [
+                "5.1"
+            ],
+            "description": "Silverstripe 5.1: Use shuffle() instead of DataList::orderBy() for random sorting (e.g. orderBy('RAND()')). ArrayList has no orderBy() and is left unchanged.",
+            "file": "src/Rector/ORM/OrderByRandToShuffleRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_5_1"
+            ],
+            "examples": [
+                {
+                    "before": "$list->orderBy('RAND()');",
+                    "after": "$list->shuffle();",
                     "requires_configuration": false
                 }
             ]
@@ -501,6 +567,28 @@
                     "requires_configuration": false
                 }
             ]
+        },
+        {
+            "name": "VersionedPublishMethodsRector",
+            "class": "Netwerkstatt\\SilverstripeRector\\Rector\\Versioned\\VersionedPublishMethodsRector",
+            "category": "Silverstripe",
+            "silverstripe_version_mentioned": "5.0",
+            "set_versions": [
+                "5.0"
+            ],
+            "description": "Silverstripe 5.0: On versioned DataObjects, publish() becomes copyVersionToStage() and doPublish() becomes publishRecursive(). The target API lives on the extension owner, so calls on a Versioned extension instance itself are left unchanged. A literal createNewVersion argument is dropped because copyVersionToStage() has no such parameter in CMS 5; arguments with side effects block the rewrite.",
+            "file": "src/Rector/Versioned/VersionedPublishMethodsRector.php",
+            "configurable": false,
+            "sets": [
+                "SS_5_0"
+            ],
+            "examples": [
+                {
+                    "before": "$article->publish('Stage', 'Live');\n$article->doPublish();",
+                    "after": "$article->copyVersionToStage('Stage', 'Live');\n$article->publishRecursive();",
+                    "requires_configuration": false
+                }
+            ]
         }
     ],
     "setlists": [
@@ -658,7 +746,11 @@
             "type": "versioned",
             "version": "5.0",
             "includes": [],
-            "rules": [],
+            "rules": [
+                "Netwerkstatt\\SilverstripeRector\\Rector\\Config\\ConfigUpdateToSetMergeRector",
+                "Netwerkstatt\\SilverstripeRector\\Rector\\Forms\\FieldListStringNameFirstRector",
+                "Netwerkstatt\\SilverstripeRector\\Rector\\Versioned\\VersionedPublishMethodsRector"
+            ],
             "config_file": "src/Set/../../config/silverstripe-5-0.php",
             "effective_version_sets": []
         },
@@ -668,7 +760,8 @@
             "version": "5.1",
             "includes": [],
             "rules": [
-                "Netwerkstatt\\SilverstripeRector\\Rector\\Misc\\PropertyToConfigRector"
+                "Netwerkstatt\\SilverstripeRector\\Rector\\Misc\\PropertyToConfigRector",
+                "Netwerkstatt\\SilverstripeRector\\Rector\\ORM\\OrderByRandToShuffleRector"
             ],
             "config_file": "src/Set/../../config/silverstripe-5-1.php",
             "effective_version_sets": []

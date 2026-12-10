@@ -14,11 +14,11 @@ class FieldList
         return [];
     }
 
-    public function insertAfter($name, $item)
+    public function insertAfter($name, $item, $appendIfMissing = false)
     {
     }
 
-    public function insertBefore($name, $item)
+    public function insertBefore($name, $item, $appendIfMissing = false)
     {
     }
 }

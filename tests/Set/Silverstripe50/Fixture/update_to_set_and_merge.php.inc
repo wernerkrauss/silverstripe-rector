@@ -3,18 +3,13 @@
 namespace Netwerkstatt\SilverstripeRector\Tests\Set\Silverstripe50\Fixture;
 
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Forms\FieldList;
-use SilverStripe\Versioned\Versioned;
 
-class Ss50Deprecations extends Versioned
+class UpdateToSetAndMerge
 {
-    public function doStuff(FieldList $fields, $myField)
+    public function configure()
     {
-        $this->publish('Stage', 'Live');
-        $this->doPublish();
         Config::inst()->update('MyClass', 'my_prop', 'value');
         Config::inst()->update('MyClass', 'my_list', ['a' => 'b']);
-        $fields->insertAfter($myField, 'Title');
     }
 }
 ?>
@@ -24,18 +19,13 @@ class Ss50Deprecations extends Versioned
 namespace Netwerkstatt\SilverstripeRector\Tests\Set\Silverstripe50\Fixture;
 
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Forms\FieldList;
-use SilverStripe\Versioned\Versioned;
 
-class Ss50Deprecations extends Versioned
+class UpdateToSetAndMerge
 {
-    public function doStuff(FieldList $fields, $myField)
+    public function configure()
     {
-        $this->copyVersionToStage('Stage', 'Live');
-        $this->publishRecursive();
         \SilverStripe\Core\Config\Config::modify()->set('MyClass', 'my_prop', 'value');
         \SilverStripe\Core\Config\Config::modify()->merge('MyClass', 'my_list', ['a' => 'b']);
-        $fields->insertAfter('Title', $myField);
     }
 }
 ?>

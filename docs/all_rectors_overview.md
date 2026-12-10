@@ -1,10 +1,10 @@
-# 23 Rules Overview
+# 27 Rules Overview
 
 <br>
 
 ## Categories
 
-- [Rector](#rector) (23)
+- [Rector](#rector) (27)
 
 <br>
 
@@ -60,6 +60,26 @@ Silverstripe 6.0: Updates Silverstripe BuildTask from v5 to v6
 
 <br>
 
+### ConfigUpdateToSetMergeRector
+
+Silverstripe 5.0: Replace deprecated `Config::inst()->update()` with `Config::modify()->set()` or `Config::modify()->merge()`. Proven array values are merged `(set()` would drop existing keys), proven non-array values are set, ambiguous value types are left unchanged. Named arguments are resolved by name and emitted positionally for the target signature.
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\Config\ConfigUpdateToSetMergeRector`](../src/Rector/Config/ConfigUpdateToSetMergeRector.php)
+
+```diff
+@@ -1,5 +1,5 @@
+ use SilverStripe\Core\Config\Config;
+
+-Config::inst()->update('MyClass', 'my_prop', 'value');
+-Config::inst()->update('MyClass', 'my_list', ['a' => 'b']);
+-Config::inst()->update(class: 'MyClass', name: 'flag', value: false);
++Config::modify()->set('MyClass', 'my_prop', 'value');
++Config::modify()->merge('MyClass', 'my_list', ['a' => 'b']);
++Config::modify()->set('MyClass', 'flag', false);
+```
+
+<br>
+
 ### DataObjectGetByIdToByIDRector
 
 Code Style: Changes DataObject::get_by_id('ClassName', `$id)` to `ClassName::get()->byID($id)`
@@ -106,6 +126,22 @@ Silverstripe 4.0: DataObject subclasses must have "$table_name" defined
 +
      private static $db = [];
  }
+```
+
+<br>
+
+### FieldListStringNameFirstRector
+
+Silverstripe 5.0: `FieldList::insertAfter()/insertBefore()` now take the field name (string) as the first argument and the field as the second, with an optional `$appendIfMissing` flag as the third. Calls with the old argument order are swapped; the anchor is recognised as a string literal or a string-typed expression.
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\Forms\FieldListStringNameFirstRector`](../src/Rector/Forms/FieldListStringNameFirstRector.php)
+
+```diff
+@@ -1,2 +1,2 @@
+-$fields->insertAfter($myField, 'Title');
+-$fields->insertBefore($myField, 'Title', false);
++$fields->insertAfter('Title', $myField);
++$fields->insertBefore('Title', $myField, false);
 ```
 
 <br>
@@ -202,6 +238,20 @@ Code Style: Translates Silverstripe ORM `sort()` calls from string notation to a
 +$list->sort(['Title' => 'DESC']);
 +$list->sort(['Title' => 'ASC']);
 +$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);
+```
+
+<br>
+
+### OrderByRandToShuffleRector
+
+Silverstripe 5.1: Use `shuffle()` instead of `DataList::orderBy()` for random sorting (e.g. `orderBy('RAND()'))`. ArrayList has no `orderBy()` and is left unchanged.
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\ORM\OrderByRandToShuffleRector`](../src/Rector/ORM/OrderByRandToShuffleRector.php)
+
+```diff
+@@ -1,1 +1,1 @@
+-$list->orderBy('RAND()');
++$list->shuffle();
 ```
 
 <br>
@@ -471,6 +521,22 @@ Code Style: Change new Object to static call for classes that use Injectable tra
 +        InjectableClass::create($name);
      }
  }
+```
+
+<br>
+
+### VersionedPublishMethodsRector
+
+Silverstripe 5.0: On versioned DataObjects, `publish()` becomes `copyVersionToStage()` and `doPublish()` becomes `publishRecursive()`. The target API lives on the extension owner, so calls on a Versioned extension instance itself are left unchanged. A literal createNewVersion argument is dropped because `copyVersionToStage()` has no such parameter in CMS 5; arguments with side effects block the rewrite.
+
+- class: [`Netwerkstatt\SilverstripeRector\Rector\Versioned\VersionedPublishMethodsRector`](../src/Rector/Versioned/VersionedPublishMethodsRector.php)
+
+```diff
+@@ -1,2 +1,2 @@
+-$article->publish('Stage', 'Live');
+-$article->doPublish();
++$article->copyVersionToStage('Stage', 'Live');
++$article->publishRecursive();
 ```
 
 <br>

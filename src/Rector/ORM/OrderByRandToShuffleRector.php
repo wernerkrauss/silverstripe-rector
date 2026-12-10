@@ -13,7 +13,6 @@ use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\Contract\DocumentedRuleInterface;
 use Rector\RuleDoc\RuleDefinition;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataList;
 
 /**
@@ -24,7 +23,8 @@ final class OrderByRandToShuffleRector extends AbstractRector implements Documen
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Silverstripe 5.1: Use shuffle() instead of orderBy() for random sorting (e.g. orderBy(\'RAND()\')).',
+            'Silverstripe 5.1: Use shuffle() instead of DataList::orderBy() for random sorting '
+            . "(e.g. orderBy('RAND()')). ArrayList has no orderBy() and is left unchanged.",
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
@@ -56,9 +56,9 @@ CODE_SAMPLE
             return null;
         }
 
-        if (!$this->isObjectType($node->var, new ObjectType(DataList::class))
-            && !$this->isObjectType($node->var, new ObjectType(ArrayList::class))
-        ) {
+        // Core ArrayList has no orderBy() method; applications may define their own, so only the
+        // supported DataList API is rewritten.
+        if (!$this->isObjectType($node->var, new ObjectType(DataList::class))) {
             return null;
         }
 
