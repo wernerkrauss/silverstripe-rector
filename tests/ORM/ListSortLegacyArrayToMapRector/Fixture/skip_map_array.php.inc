@@ -1,18 +1,18 @@
 <?php
 
-namespace Netwerkstatt\SilverstripeRector\Tests\ORM\ListSortToArrayRector\Fixture;
+namespace Netwerkstatt\SilverstripeRector\Tests\ORM\ListSortLegacyArrayToMapRector\Fixture;
 
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 
-class SkipMapSortObject extends DataObject
+class SkipMapObject extends DataObject
 {
 }
 
-function skipMapSortTest()
+function skipMapTest()
 {
     /** @var DataList $list */
-    $list = SkipMapSortObject::get();
+    $list = SkipMapObject::get();
 
     $list->sort(['Title' => 'ASC']);
     $list->sort(['Title' => 'DESC', 'Created' => 'ASC']);

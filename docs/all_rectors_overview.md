@@ -188,22 +188,23 @@ Code Style: Translates Silverstripe ORM `filter()` and similar calls from string
 
 <br>
 
-### ListSortRawSqlToOrderByRector
+### ListSortLegacyArrayToMapRector
 
-Silverstripe 5.0: Replace `DataList::sort()` calls containing raw SQL with `orderBy()`
+Silverstripe 5.0: Convert legacy list-style `sort()` arrays to the column => direction map
 
-- class: [`Netwerkstatt\SilverstripeRector\Rector\ORM\ListSortRawSqlToOrderByRector`](../src/Rector/ORM/ListSortRawSqlToOrderByRector.php)
+- class: [`Netwerkstatt\SilverstripeRector\Rector\ORM\ListSortLegacyArrayToMapRector`](../src/Rector/ORM/ListSortLegacyArrayToMapRector.php)
 
 ```diff
-@@ -1,5 +1,5 @@
--$list->sort('RAND()');
--$list->sort('IF(ID > 10, 1, 0)', 'DESC');
--$list->sort(['IF(ID > 10, 1, 0) DESC', 'Title ASC']);
-+$list->orderBy('RAND()');
-+$list->orderBy('IF(ID > 10, 1, 0) DESC');
-+$list->orderBy('IF(ID > 10, 1, 0) DESC, Title ASC');
- // Dynamic values cannot be resolved statically and are left unchanged - check them manually
- $list->sort([$sortExpression]);
+@@ -1,6 +1,6 @@
+-$list->sort(['Title DESC']);
+-$list->sort(['Sort', 'Title DESC']);
+-$list->sort(['Title' => 'DESC', 'Created ASC']);
++$list->sort(['Title' => 'DESC']);
++$list->sort(['Sort' => 'ASC', 'Title' => 'DESC']);
++$list->sort(['Title' => 'DESC', 'Created' => 'ASC']);
+ // Raw SQL and dynamic values cannot be converted losslessly and are left unchanged
+ $list->sort(['Score + Bonus DESC']);
+ $list->sort([$sortField]);
 ```
 
 <br>
@@ -219,13 +220,12 @@ Code Style: Translates Silverstripe ORM `sort()` calls from string notation to a
 -$list->sort('Title', 'DESC');
 -$list->sort('Title');
 -$list->sort('Title ASC, Created DESC');
--$list->sort(['Title DESC']);
 +$list->sort(['Title' => 'DESC']);
 +$list->sort(['Title' => 'ASC']);
 +$list->sort(['Title' => 'ASC', 'Created' => 'DESC']);
-+$list->sort(['Title' => 'DESC']);
- // Dynamic values cannot be resolved statically and are left unchanged - check them manually
- $list->sort([$sortField]);
+ // Raw SQL and dynamic values cannot be converted losslessly and are left unchanged
+ $list->sort('Score + Bonus DESC');
+ $list->sort($sortField);
 ```
 
 <br>

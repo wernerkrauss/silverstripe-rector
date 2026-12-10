@@ -5,16 +5,15 @@ namespace Netwerkstatt\SilverstripeRector\Tests\ORM\ListSortToArrayRector\Fixtur
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 
-class SkipDynamicSortObject extends DataObject
+class SkipDynamicObject extends DataObject
 {
 }
 
-function skipDynamicSortTest(string $dynamicField)
+function skipDynamicTest(string $dynamicField)
 {
     /** @var DataList $list */
-    $list = SkipDynamicSortObject::get();
+    $list = SkipDynamicObject::get();
 
     $list->sort($dynamicField);
-    $list->sort([$dynamicField]);
 }
 ?>

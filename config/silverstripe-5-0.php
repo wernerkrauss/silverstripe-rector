@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Netwerkstatt\SilverstripeRector\Rector\ORM\ListSortRawSqlToOrderByRector;
+use Netwerkstatt\SilverstripeRector\Rector\ORM\ListSortLegacyArrayToMapRector;
 use Rector\Config\RectorConfig;
 
 return static function (RectorConfig $rectorConfig): void {
-    // DataList::sort() rejects raw SQL since CMS 5, orderBy() has to be used instead
-    $rectorConfig->rule(ListSortRawSqlToOrderByRector::class);
+    // sort() reads arrays strictly as [column => direction] since CMS 5
+    $rectorConfig->rule(ListSortLegacyArrayToMapRector::class);
 
     //deprecations cms https://docs.silverstripe.org/en/4/changelogs/4.13.0/#silverstripe-cms
     //Deprecated class SilverStripe\CMS\Controllers\SilverStripeNavigatorItem_Unversioned Will be renamed SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned

@@ -5,17 +5,17 @@ namespace Netwerkstatt\SilverstripeRector\Tests\ORM\ListSortToArrayRector\Fixtur
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 
-class SkipRawSqlSortObject extends DataObject
+class SkipRawSqlObject extends DataObject
 {
 }
 
-function skipRawSqlSortTest()
+function skipRawSqlTest()
 {
     /** @var DataList $list */
-    $list = SkipRawSqlSortObject::get();
+    $list = SkipRawSqlObject::get();
 
     $list->sort('RAND()');
     $list->sort('IF(ID > 10, 1, 0) DESC');
-    $list->sort(['IF(ID > 10, 1, 0) DESC']);
+    $list->sort('Title ASC, RAND()');
 }
 ?>
