@@ -135,6 +135,13 @@ CODE_SAMPLE
 
             $inputVarName = 'input';
             $outputVarName = 'output';
+            // Remember run()'s own parameter name, so closures can stop capturing it
+            $requestVarName = null;
+            if (isset($runMethod->params[0]) && $runMethod->params[0]->var instanceof Variable
+                && is_string($runMethod->params[0]->var->name)
+            ) {
+                $requestVarName = $runMethod->params[0]->var->name;
+            }
 
             $runMethod->params = [
                 new Param(
@@ -149,7 +156,7 @@ CODE_SAMPLE
                 ),
             ];
 
-            $visitor = new RequestToInputOptionVisitor($inputVarName, $outputVarName);
+            $visitor = new RequestToInputOptionVisitor($inputVarName, $outputVarName, $requestVarName);
             $traverser = new NodeTraverser();
             $traverser->addVisitor($visitor);
             /** @var Node\Stmt[] $stmts */
