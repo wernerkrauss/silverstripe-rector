@@ -6,6 +6,7 @@ use Netwerkstatt\SilverstripeRector\Rector\Control\ReplaceHasCurrWithCurrRector;
 use Netwerkstatt\SilverstripeRector\Rector\DataObject\DataObjectGetByIdToByIDRector;
 use Netwerkstatt\SilverstripeRector\Rector\Misc\BuildTaskUpdateRector;
 use Netwerkstatt\SilverstripeRector\Rector\Misc\RemoveSilverstripeDeprecationCommentRector;
+use Netwerkstatt\SilverstripeRector\Rector\Misc\SSViewerToTemplateEngineRector;
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\ClassConstFetch\RenameClassConstFetchRector;
 use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
@@ -17,6 +18,8 @@ use Rector\Renaming\ValueObject\RenameProperty;
 
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(BuildTaskUpdateRector::class);
+    // SSViewer::fromString()/hasTemplate() replacements need silverstripe/template-engine, which is new in 6.0
+    $rectorConfig->rule(SSViewerToTemplateEngineRector::class);
     $rectorConfig->ruleWithConfiguration(RenameClassRector::class, [
 
 

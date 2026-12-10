@@ -44,7 +44,7 @@ class StaticMethodRenamesTest
         SSTemplateEngine::setTemplate('template');
         SSTemplateEngine::setParser('parser');
         SSTemplateEngine::getParser();
-        SSTemplateEngine::create()->hasTemplate('template');
+        SSViewer::hasTemplate('template');
         SSTemplateEngine::flushTemplateCache();
         SSTemplateEngine::flushCacheBlockCache();
         SSTemplateEngine::setPartialCacheStore('store');
