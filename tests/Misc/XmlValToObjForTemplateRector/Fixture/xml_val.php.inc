@@ -26,8 +26,8 @@ final class XmlVal extends ViewableData
 {
     public function test(ViewableData $data): string
     {
-        $title = $data->obj('Title')->forTemplate();
-        $summary = $this->obj('Summary', [20], true)->forTemplate();
+        $title = $data->obj('Title')?->forTemplate() ?? '';
+        $summary = $this->obj('Summary', [20], true)?->forTemplate() ?? '';
 
         return $title . $summary;
     }
