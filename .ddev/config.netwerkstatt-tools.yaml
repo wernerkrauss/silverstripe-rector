@@ -9,6 +9,9 @@ hooks:
         if [ "${DDEV_SILVERSTRIPE_AUTO_START:-false}" != "true" ]; then
           exit 0
         fi
+        if [ "${DDEV_SILVERSTRIPE_CHECK_CACHE_DIR:-true}" != "false" ]; then
+          mkdir -p silverstripe-cache
+        fi
         composer install
         /mnt/ddev_config/commands/web/build
         if [ "${DDEV_SILVERSTRIPE_AUTO_FRONTEND:-false}" = "true" ]; then

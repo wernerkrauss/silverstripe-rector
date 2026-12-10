@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Create a fresh .sspak backup on the live server (via ssh) and print its path
+## Usage: backup-live
+##
+## Configuration via web_environment in the project's DDEV config:
+##   DDEV_SILVERSTRIPE_LIVE_SSH        ssh target of the live server, e.g. deploy@live.example.com
+##                                     (run `ddev auth ssh` once on the host so the container can use your keys)
+##   DDEV_SILVERSTRIPE_LIVE_DEPLOY_PATH  deployment path on the live server
+##   DDEV_SILVERSTRIPE_LIVE_WEBROOT    webroot on the live server (default: <DEPLOY_PATH>/current)
+##   DDEV_SILVERSTRIPE_LIVE_BACKUP_DIR dir for .sspak files on the server (default: <DEPLOY_PATH>/sspak)
+##
+## Prefers ssbak on the server (no file size limits); falls back to sspak
+## (warns about its size limits on large sites). Exits 127 when no backup
+## tool is installed on the server.
+set -euo pipefail
+
+# shellcheck disable=SC1091
+source "${BASH_SOURCE[0]%/*}/../../lib/silverstripe.sh"
+
+LIVE_SSH="$(live_ssh_target)"
+if [[ -z "$LIVE_SSH" ]]; then
+  echo 'Error: DDEV_SILVERSTRIPE_LIVE_SSH is not set (e.g. deploy@live.example.com).' >&2
+  echo 'Set it via web_environment in the project DDEV config.' >&2
+  exit 127
+fi
+
+BACKUP_DIR="$(live_backup_dir)"
+if [[ -z "$BACKUP_DIR" ]]; then
+  echo 'Error: set DDEV_SILVERSTRIPE_LIVE_BACKUP_DIR or DDEV_SILVERSTRIPE_LIVE_DEPLOY_PATH.' >&2
+  exit 127
+fi
+
+WEBROOT="$(live_webroot)"
+if [[ -z "$WEBROOT" ]]; then
+  echo 'Error: set DDEV_SILVERSTRIPE_LIVE_WEBROOT or DDEV_SILVERSTRIPE_LIVE_DEPLOY_PATH.' >&2
+  exit 127
+fi
+
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10)
+
+TOOL="$(remote_backup_tool "$LIVE_SSH" "$WEBROOT")"
+if [[ -z "$TOOL" ]]; then
+  echo "Error: neither ssbak nor sspak is installed on $LIVE_SSH." >&2
+  echo 'Install ssbak on the live server first: https://github.com/axllent/ssbak' >&2
+  exit 127
+fi
+echo "Live server $LIVE_SSH: using $TOOL in $WEBROOT"
+
+if [[ "$TOOL" == *ssbak ]]; then
+  REMOTE_CMD="ssbak save ."
+else
+  echo 'Notice: falling back to sspak, which has file size limits on archives over ~4GB. Prefer ssbak (https://github.com/axllent/ssbak).' >&2
+  REMOTE_CMD="sspak save"
+fi
+
+# shellcheck disable=SC2029  # client-side expansion of $BACKUP_DIR into the remote command is intended
+ssh "${SSH_OPTS[@]}" "$LIVE_SSH" "mkdir -p '$BACKUP_DIR'"
+
+STAMP="$(date +%Y-%m-%d-%H%M%S)"
+FILE="$BACKUP_DIR/live-$STAMP.sspak"
+echo "Creating backup on the live server: $FILE ..."
+# shellcheck disable=SC2029  # client-side expansion of $WEBROOT/$FILE into the remote command is intended
+ssh "${SSH_OPTS[@]}" "$LIVE_SSH" "cd '$WEBROOT' && $REMOTE_CMD '$FILE'"
+
+echo "Backup created: $FILE"
+echo "$FILE"

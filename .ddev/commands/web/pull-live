@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Pull the latest .sspak backup from the live server and import database + assets locally
+## Usage: pull-live [--fresh]
+##   --fresh  create a fresh backup on the live server first (via ddev backup-live)
+##
+## Configuration via web_environment in the project's DDEV config:
+##   DDEV_SILVERSTRIPE_LIVE_SSH        ssh target of the live server, e.g. deploy@live.example.com
+##                                     (run `ddev auth ssh` once on the host so the container can use your keys)
+##   DDEV_SILVERSTRIPE_LIVE_BACKUP_DIR directory with .sspak files on the live server
+##                                     (default: ${DDEV_SILVERSTRIPE_LIVE_DEPLOY_PATH}/sspak)
+##   DDEV_SILVERSTRIPE_LIVE_DEPLOY_PATH  deployment path on the live server (used for the default backup dir)
+set -euo pipefail
+
+# shellcheck disable=SC1091
+source "${BASH_SOURCE[0]%/*}/../../lib/silverstripe.sh"
+
+FRESH=0
+if [[ "${1:-}" == "--fresh" ]]; then
+  FRESH=1
+  shift
+fi
+
+LIVE_SSH="$(live_ssh_target)"
+if [[ -z "$LIVE_SSH" ]]; then
+  echo 'Error: DDEV_SILVERSTRIPE_LIVE_SSH is not set (e.g. deploy@live.example.com).' >&2
+  echo 'Set it via web_environment in the project DDEV config.' >&2
+  exit 127
+fi
+
+BACKUP_DIR="$(live_backup_dir)"
+if [[ -z "$BACKUP_DIR" ]]; then
+  echo 'Error: set DDEV_SILVERSTRIPE_LIVE_BACKUP_DIR or DDEV_SILVERSTRIPE_LIVE_DEPLOY_PATH.' >&2
+  exit 127
+fi
+
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10)
+
+# optionally create a fresh backup on the live server first
+if [[ "$FRESH" -eq 1 ]]; then
+  /mnt/ddev_config/commands/web/backup-live
+fi
+
+# 1) ssh login and check that a backup tool is installed on the live server (prefer ssbak)
+REMOTE_TOOL="$(remote_backup_tool "$LIVE_SSH" "$(live_webroot)")"
+if [[ -z "$REMOTE_TOOL" ]]; then
+  echo "Error: neither ssbak nor sspak is installed on $LIVE_SSH." >&2
+  echo 'Install ssbak on the live server first: https://github.com/axllent/ssbak' >&2
+  exit 127
+fi
+echo "Live server $LIVE_SSH: using $REMOTE_TOOL"
+
+# 2) find the latest .sspak in the backup directory
+# shellcheck disable=SC2029  # client-side expansion of $BACKUP_DIR into the remote command is intended
+LATEST="$(ssh "${SSH_OPTS[@]}" "$LIVE_SSH" "ls -t '$BACKUP_DIR'/*.sspak 2>/dev/null | head -n 1" || true)"
+if [[ -z "$LATEST" ]]; then
+  echo "Error: no .sspak file found in $BACKUP_DIR on $LIVE_SSH." >&2
+  echo 'Create one first, e.g. with: ddev backup-live   (or: ddev pull-live --fresh)' >&2
+  exit 1
+fi
+echo "Latest backup: $LATEST"
+
+# 3) copy it into the project (.ddev is mounted into the web container)
+mkdir -p .ddev/sspak
+LOCAL_FILE=".ddev/sspak/$(basename "$LATEST")"
+echo "Copying $LATEST -> $LOCAL_FILE ..."
+scp "${SSH_OPTS[@]}" "$LIVE_SSH:$LATEST" "$LOCAL_FILE"
+
+# 4) import database + assets (prefer ssbak: no sspak file size limits; fall back to ddev sspak)
+if command -v ssbak >/dev/null 2>&1; then
+  /mnt/ddev_config/commands/web/ssbak load "$LOCAL_FILE" .
+else
+  /mnt/ddev_config/commands/web/sspak load "$LOCAL_FILE"
+fi
+
+echo "Done. Imported $LATEST (database + assets) into the local project."

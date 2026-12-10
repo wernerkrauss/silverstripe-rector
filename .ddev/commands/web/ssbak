@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Run ssbak (SSPak-compatible backup/restore tool without sspak's file size limits)
+## Usage: ssbak [ssbak-args]
+## Installs the ssbak binary from GitHub releases on first run.
+## See https://github.com/axllent/ssbak
+set -euo pipefail
+
+SSBAK_BIN="${SSBAK_BIN:-/usr/local/bin/ssbak}"
+
+if [[ ! -x "$SSBAK_BIN" ]]; then
+  echo 'Installing ssbak from GitHub releases...' >&2
+  arch="$(uname -m)"
+  case "$arch" in
+    x86_64) ssbak_arch=amd64 ;;
+    aarch64|arm64) ssbak_arch=arm64 ;;
+    *) echo "Error: unsupported architecture $arch for ssbak" >&2; exit 127 ;;
+  esac
+  curl -fsSL "https://github.com/axllent/ssbak/releases/latest/download/ssbak_linux_${ssbak_arch}.tar.gz" \
+    | tar -xz -C "$(dirname "$SSBAK_BIN")" ssbak
+  chmod +x "$SSBAK_BIN"
+fi
+
+exec "$SSBAK_BIN" "$@"

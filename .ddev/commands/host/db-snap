@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Create, list, restore and clean up ddev database snapshots (stored in .ddev/db_snapshots)
+## See `ddev snapshot --help` and https://docs.ddev.com/en/stable/users/usage/commands/#snapshot
+## Usage: db-snap                 create a snapshot named snap-<project>-YYYY-MM-DD-xxxx
+##        db-snap <name>         create a snapshot with the given name
+##        db-snap list           list snapshots
+##        db-snap restore <name> restore a snapshot
+##        db-snap cleanup [-y]   delete snapshots (ddev snapshot --cleanup; -y skips the prompt)
+##        db-snap --help         show this help
+set -euo pipefail
+
+# Project name from .ddev/config.yaml, falling back to the directory name.
+project_name() {
+  local name=""
+  if [[ -f .ddev/config.yaml ]]; then
+    name="$(sed -n 's/^name:[[:space:]]*//p' .ddev/config.yaml | head -n 1 | tr -d "\"'" | sed 's/[^a-zA-Z0-9-]/-/g')"
+  fi
+  if [[ -z "$name" ]]; then
+    name="$(basename "$PWD" | sed 's/[^a-zA-Z0-9-]/-/g')"
+  fi
+  printf '%s' "$name"
+}
+
+cmd="${1:-}"
+
+case "$cmd" in
+  list)
+    exec ddev snapshot --list
+    ;;
+  restore)
+    name="${2:-}"
+    if [[ -z "$name" ]]; then
+      echo 'Usage: ddev db-snap restore <name> (see: ddev db-snap list)' >&2
+      exit 1
+    fi
+    exec ddev snapshot restore "$name"
+    ;;
+  cleanup)
+    shift
+    exec ddev snapshot --cleanup "$@"
+    ;;
+  -h|--help)
+    grep '^## ' "$0" | sed 's/^## //'
+    exit 0
+    ;;
+  "")
+    name="snap-$(project_name)-$(date +%Y-%m-%d)-$(printf '%04x' $((RANDOM % 65536)))"
+    ;;
+  *)
+    name="$cmd"
+    ;;
+esac
+
+ddev snapshot --name "$name"
+echo "Snapshot '$name' created (stored in .ddev/db_snapshots/)."
+echo "Restore with: ddev db-snap restore $name"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Flush the Silverstripe cache (dev/build flush=1)
+## Usage: flush
+set -euo pipefail
+
+if [[ -x vendor/bin/sake ]]; then
+  vendor/bin/sake dev/build flush=1
+elif command -v sake >/dev/null 2>&1; then
+  sake dev/build flush=1
+else
+  echo 'Error: sake not found' >&2
+  echo 'Install via: composer require silverstripe/framework (https://packagist.org/packages/silverstripe/framework)' >&2
+  exit 127
+fi

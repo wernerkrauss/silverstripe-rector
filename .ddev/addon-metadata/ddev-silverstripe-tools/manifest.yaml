@@ -1,21 +1,26 @@
 name: ddev-silverstripe-tools
 repository: wernerkrauss/ddev-silverstripe-tools
-version: v0.2.5
-install_date: "2026-12-10T12:01:19+01:00"
+version: v0.2.6
+install_date: "2026-12-10T15:53:58+01:00"
 project_files:
+    - commands/host/db-snap
+    - commands/web/backup-live
     - commands/web/build
     - commands/web/check-cache-dir
     - commands/web/check-outdated-dependencies
     - commands/web/ci
     - commands/web/composer-validate
     - commands/web/fix
+    - commands/web/flush
     - commands/web/jack
     - commands/web/lint
     - commands/web/yaml-lint
     - commands/web/phpunit
     - commands/web/prettier
+    - commands/web/pull-live
     - commands/web/rector
     - commands/web/ss-version
+    - commands/web/ssbak
     - commands/web/sspak
     - commands/web/stan
     - commands/web/tinker
