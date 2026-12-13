@@ -19,6 +19,8 @@ use Rector\RuleDoc\RuleDefinition;
  */
 class ListSortToArrayRector extends AbstractRector implements DocumentedRuleInterface
 {
+    use SortCallTrait;
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
@@ -29,12 +31,18 @@ class ListSortToArrayRector extends AbstractRector implements DocumentedRuleInte
 $list->sort('Title', 'DESC');
 $list->sort('Title');
 $list->sort('Title ASC, Created DESC');
+// Raw SQL and dynamic values cannot be converted losslessly and are left unchanged
+$list->sort('Score + Bonus DESC');
+$list->sort($sortField);
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
 $list->sort(['Title' => 'DESC']);
 $list->sort(['Title' => 'ASC']);
 $list->sort(['Title' => 'ASC', 'Created' => 'DESC']);
+// Raw SQL and dynamic values cannot be converted losslessly and are left unchanged
+$list->sort('Score + Bonus DESC');
+$list->sort($sortField);
 CODE_SAMPLE
                 ),
             ]
@@ -64,20 +72,25 @@ CODE_SAMPLE
             return null;
         }
 
-        $argsCount = count($node->args);
+        if (!$this->hasPlainArgs($node)) {
+            return null;
+        }
+
+        $args = $node->getArgs();
+        $argsCount = count($args);
         if ($argsCount === 0 || $argsCount > 2) {
             return null;
         }
 
-        $arg0 = $node->args[0]->value;
+        $arg0 = $args[0]->value;
 
-        // If first arg is already an array, do nothing
+        // Arrays are left to ListSortLegacyArrayToMapRector (Silverstripe 5.0 set)
         if ($arg0 instanceof Array_) {
             return null;
         }
 
         if ($argsCount === 2) {
-            $arg1 = $node->args[1]->value;
+            $arg1 = $args[1]->value;
             $array = new Array_([
                 new ArrayItem($arg1, $arg0)
             ]);
@@ -90,35 +103,8 @@ CODE_SAMPLE
             return null;
         }
 
-        $sortString = $arg0->value;
-        
-        // Handle SQL functions or complex expressions - skip them
-        if (strpos($sortString, '(') !== false || strpos($sortString, ')') !== false) {
-            return null;
-        }
-
-        $parts = explode(',', $sortString);
-        $items = [];
-        foreach ($parts as $part) {
-            $part = trim($part);
-            if ($part === '') {
-                continue;
-            }
-
-            $subParts = preg_split('/\s+/', $part);
-            $field = $subParts[0];
-            $direction = 'ASC';
-            if (isset($subParts[1])) {
-                $dir = strtoupper($subParts[1]);
-                if (in_array($dir, ['ASC', 'DESC'], true)) {
-                    $direction = $dir;
-                }
-            }
-            
-            $items[] = new ArrayItem(new String_($direction), new String_($field));
-        }
-
-        if ($items === []) {
+        $items = $this->parseSortStringToItems($arg0->value);
+        if ($items === null) {
             return null;
         }
 
